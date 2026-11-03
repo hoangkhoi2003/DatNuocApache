@@ -1,4 +1,4 @@
-# datnuoc
+# datnuocVR
 
 Web đặt nước buổi sáng cho team, giao diện kem và olive. Mã nguồn chạy với React, Vinext và Cloudflare Workers. Dữ liệu dùng D1; ảnh menu lưu R2. Menu/quán ban đầu là **dữ liệu mẫu** để thử, không đại diện cho một quán thật.
 
@@ -89,7 +89,7 @@ Pudding | 6000
 
 ## Bộ ảnh menu, copy đơn và xuất PNG
 
-Tên trang trên tab trình duyệt là **datnuoc**. Logo và bill của team mang tên **trạm nước VR**. Ảnh gửi quán mang tên **APACHE 2**.
+Tên trang trên tab trình duyệt là **datnuocVR**. Logo và bill của team mang tên **trạm nước VR**. Ảnh gửi quán mang tên **APACHE 2**.
 
 - Bấm **Ảnh menu** ở trang đặt nước, hoặc biểu tượng ảnh trên thẻ quán. Có ảnh trước/sau, ảnh nhỏ để chọn trang, phóng to và mở ảnh gốc. Admin bấm **Thêm nhiều ảnh**, chọn nhiều file, rồi **Lưu bộ ảnh**; có thể bỏ ảnh trước khi lưu. Giới hạn 20 ảnh/quán, JPG/PNG/WebP, 8 MB/ảnh. Cập nhật bộ ảnh không sửa menu món, ảnh đại diện hoặc bill. Server chặn khách chỉnh ảnh và phát hiện bộ ảnh đã thay đổi khi đang sửa.
 - **Copy đơn gửi quán** và **Theo tên** bỏ các lựa chọn đường/đá “Bình thường”. Ví dụ: `2 × Trà đào · L · Ít đá`. Size, yêu cầu đặc biệt, topping và ghi chú vẫn giữ. Món khác giá hoặc tùy chọn không bị gộp nhầm.
