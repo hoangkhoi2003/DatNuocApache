@@ -1,0 +1,129 @@
+TRAM-NUOC/1
+# Chép từ ảnh menu 1995 bạn cung cấp, áp dụng từ 03/2026. Đối chiếu lại với quán trước khi mở đợt.
+# Các vị phân cách bằng / trong ảnh được tách thành món riêng, giữ cùng giá.
+# Phần bánh plan có sữa cafe: ảnh ghi 7k/cái, tối thiểu 3 cái/phần.
+# Đã quy đổi thành một phần 3 cái = 21000đ, không phải 7000đ/phần.
+# Topping thay đổi mỗi ngày; kiểm tra trước khi áp dụng cho danh mục.
+QUAN: 1995 Food & Tea
+MO_TA: Trà sữa, trà trái cây và những món mát lành. Menu áp dụng từ tháng 03/2026.
+
+[Trà sữa]
+Trà sữa truyền thống đặc biệt 1995 | L=30000; XL=38000 | Trà sữa đậm vị, full topping và bánh plan.
+Trà sữa truyền thống | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa ô long | L=28000; XL=36000 | Đã bao gồm topping.
+Trà sữa trân châu đường đen | L=25000; XL=33000 | Đã bao gồm trân châu đường đen.
+Trà sữa thái xanh | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa thái đỏ | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa socola | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa socola bạc hà | L=28000; XL=36000 | Đã bao gồm topping.
+Trà sữa matcha | L=28000; XL=36000 | Đã bao gồm topping.
+Trà sữa than tre | L=28000; XL=36000 | Đã bao gồm topping.
+Trà sữa khoai môn | L=28000; XL=36000 | Đã bao gồm topping.
+Trà sữa sốt khoai môn tươi | L=28000; XL=36000 | Đã bao gồm thạch khoai môn và khoai dẻo.
+Trà sữa bạc hà | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa kiwi | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa việt quất | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa dâu | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa dưa lưới | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa xoài | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa đào | L=25000; XL=33000 | Đã bao gồm topping.
+Trà sữa vải | L=25000; XL=33000 | Đã bao gồm topping.
+
+[Trà trái cây]
+Trà đào | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà vải | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dâu tây | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà lài đác dâu tây | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dâu tằm | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dâu tằm đác rim | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà lài đác thơm | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà mãng cầu | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dưa lưới | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dưa lưới vải | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà dâu đào | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà ổi hồng | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà xoài chanh dây | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà táo xanh | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà kiwi táo | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà bạc hà táo | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà hoa atiso | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà đào hồng đài | L=28000; XL=36000 | Kết hợp đào và hoa atiso. Đã bao gồm trân châu trắng và thạch dừa.
+Trà long nhãn | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà chanh dây | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà lài đác chanh dây | L=28000; XL=36000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà kiwi | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà việt quất | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà trái cây nhiệt đới | L=28000; XL=36000 | Kết hợp đào và vải. Đã bao gồm trân châu trắng và thạch dừa.
+Trà trái cây tươi mát | L=28000; XL=36000 | Kết hợp kiwi và dưa lưới. Đã bao gồm trân châu trắng và thạch dừa.
+Trà trái cây hồng ngọc | L=28000; XL=36000 | Kết hợp dâu, đào và vải. Đã bao gồm trân châu trắng và thạch dừa.
+Trà trái cây lục ngọc | L=28000; XL=36000 | Kết hợp kiwi, bạc hà và dưa lưới. Đã bao gồm trân châu trắng và thạch dừa.
+Trà bạc hà | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Trà tắc mật ong | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+
+[Sữa tươi]
+Sữa tươi trân châu đường đen | L=26000; XL=34000 | Đã bao gồm trân châu đen.
+Matcha latte | L=26000; XL=36000 | Đã bao gồm trân châu trắng.
+Matcha sữa gấu | L=26000; XL=36000 | Không bao gồm topping.
+Sữa tươi sốt khoai môn | L=28000; XL=36000 | Đã bao gồm thạch khoai môn và khoai dẻo.
+Sữa tươi matcha trân châu | L=26000; XL=36000 | Đã bao gồm trân châu đen.
+Sữa tươi khoai môn trân châu | L=26000; XL=36000 | Đã bao gồm trân châu đen.
+Sữa tươi than tre trân châu | L=26000; XL=36000 | Đã bao gồm trân châu đen.
+
+[Hồng trà]
+Hồng trà Đài Loan | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Hồng trà bí đao hạt chia | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Hồng trà củ năng | L=25000; XL=33000 | Đã bao gồm thạch củ năng.
+Hồng trà trân châu | L=25000; XL=33000 | Đã bao gồm trân châu đen.
+Hồng trà vải | L=25000; XL=33000 | Đã bao gồm vải, trân châu trắng và thạch dừa.
+Hồng trà đào | L=25000; XL=33000 | Đã bao gồm đào, trân châu trắng và thạch dừa.
+Hồng trà mật ong | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Hồng trà đặc biệt | L=28000; XL=36000 | Đã bao gồm thạch nổ củ năng và hạt sen.
+
+[Sữa chua]
+Sữa chua dâu tây hạt đác | L=27000; XL=35000
+Sữa chua dâu tằm hạt đác | L=27000; XL=35000
+Sữa chua việt quất hạt đác | L=27000; XL=35000
+Sữa chua kiwi hạt đác | L=27000; XL=35000
+Sữa chua ổi hồng hạt đác | L=27000; XL=35000
+Sữa chua đào hạt đác | L=27000; XL=35000
+Sữa chua vải hạt đác | L=27000; XL=35000
+Sữa chua xoài hạt đác | L=27000; XL=35000
+Sữa chua dưa lưới hạt đác | L=27000; XL=35000
+Sữa chua khóm hạt đác | L=27000; XL=35000
+Sữa chua chanh dây hạt đác | L=27000; XL=35000
+
+[Soda]
+Soda dâu | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda blue | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda dưa lưới | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda ổi | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda xoài | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda táo | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda kiwi | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda chanh dây | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda việt quất | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+Soda chanh dây bạc hà | L=25000; XL=33000 | Đã bao gồm trân châu trắng và thạch dừa.
+
+[Dừa tươi]
+Dừa tắc | XL=22000
+Dừa đá | XL=20000
+Dừa full topping | XL=26000
+
+[TOPPING]
+Bánh plan (1 cái) | 6000
+Bánh plan sữa cafe (phần 3 cái) | 21000
+Khúc bạch phô mai mặn | 6000
+Thạch nổ củ năng | 8000
+Hạt sen | 8000
+Hạt đác | 6000
+Khoai môn | 6000
+Khoai dẻo | 6000
+Củ năng | 6000
+Cùi bưởi | 6000
+Dừa sợi | 6000
+Trân châu đen | 6000
+Trân châu trắng | 6000
+Thạch dừa | 6000
+Rau câu dừa | 6000
+Rau câu phô mai | 6000
+Pudding | 6000

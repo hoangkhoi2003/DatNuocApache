@@ -1,0 +1,24 @@
+# Lưu file bằng UTF-8. Dòng bắt đầu bằng # là ghi chú.
+TRAM-NUOC/1
+QUAN: Quán của team
+MO_TA: Một ly ngon, một buổi sáng vui.
+
+# Mỗi món: Tên | Size=Giá; Size=Giá | Mô tả (tùy chọn)
+# Giá là số đồng đầy đủ: 25000. Không ghi 25, 25k hoặc 25.000.
+[Trà sữa]
+Trà sữa truyền thống | L=25000; XL=33000 | Đã bao gồm topping
+Trà sữa ô long | L=28000; XL=36000
+
+[Dừa tươi]
+Dừa tắc | XL=22000
+
+# Topping mua thêm tách riêng. Chọn danh mục và áp dụng sau khi nhập.
+[Bánh tráng]
+Bánh tráng trộn | Phần nhỏ=20000; Phần lớn=30000 | Có trứng cút và khô bò
+
+[Ăn vặt]
+Khoai tây chiên | 1 phần=25000
+
+[TOPPING]
+Trân châu đen | 6000
+Pudding | 6000
