@@ -10,7 +10,7 @@ import { InvitationBanner, InvitationManager } from "./invitation";
 import { AdminOrders } from "./admin-orders";
 import { AdminMenu } from "./admin-menu";
 import { shopOrderText, type ExportAudience } from "../lib/order-export";
-import { isOpen, itemKind, itemOptions, quantityLabel, money, normalize, seedState, type CartItem, type Drink, type Order, type PublicState, type PaymentView, type Round, type Shop } from "../lib/model";
+import { BRAND_NAME, isOpen, itemKind, itemOptions, quantityLabel, money, normalize, seedState, type CartItem, type Drink, type Order, type PublicState, type PaymentView, type Round, type Shop } from "../lib/model";
 
 const time = (s:string) => new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(new Date(s));
 const date = (s:string) => new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",day:"2-digit",month:"2-digit"}).format(new Date(s));
@@ -84,7 +84,7 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   const ownPayments=(data.payments||[]).map(p=>({...p,recipients:p.recipients.filter(r=>r.orderIds.some(id=>myOrders.some(o=>o.id===id)))})).filter(p=>p.recipients.length);
   const paymentDue=ownPayments.some(p=>p.status==="open"&&p.recipients.some(r=>!r.paid&&r.amount>0));
   return <div className="app-shell">
-    <header className="site-header"><div className="header-inner"><button className="brand-button" onClick={()=>initialView==="admin"?window.location.assign("/"):setView("menu")} aria-label="trạm nước Vê Rờ — Trang chủ"><Brand/></button><nav aria-label="Điều hướng chính">{([{id:"menu",label:"Đặt nước"},{id:"shops",label:"Thư viện quán"},{id:"orders",label:"Đơn của tui"},...(data.viewer.admin&&initialView==="admin"?[{id:"admin",label:"Quản lý"}]:[])] as {id:View;label:string}[]).map(n=><button key={n.id} className={view===n.id?"nav-active":""} onClick={()=>n.id==="admin"?window.location.assign("/admin"):setView(n.id)}>{n.label}{n.id==="orders"&&myOrders.length>0&&<span className="nav-count">{myOrders.length}</span>}</button>)}</nav><div className="header-right"><span className="morning-note"><Sun size={16}/> Chào buổi sáng!</span></div></div></header>
+    <header className="site-header"><div className="header-inner"><button className="brand-button" onClick={()=>initialView==="admin"?window.location.assign("/"):setView("menu")} aria-label={`${BRAND_NAME} — Trang chủ`}><Brand/></button><nav aria-label="Điều hướng chính">{([{id:"menu",label:"Đặt nước"},{id:"shops",label:"Thư viện quán"},{id:"orders",label:"Đơn của tui"},...(data.viewer.admin&&initialView==="admin"?[{id:"admin",label:"Quản lý"}]:[])] as {id:View;label:string}[]).map(n=><button key={n.id} className={view===n.id?"nav-active":""} onClick={()=>n.id==="admin"?window.location.assign("/admin"):setView(n.id)}>{n.label}{n.id==="orders"&&myOrders.length>0&&<span className="nav-count">{myOrders.length}</span>}</button>)}</nav><div className="header-right"><span className="morning-note"><Sun size={16}/> Chào buổi sáng!</span></div></div></header>
     <main className="page" key={view}>
     {syncError&&<div className="sync-error" role="alert"><AlertCircle size={17}/><span>{syncError}</span><button onClick={refresh}><RefreshCw size={14}/>Thử lại</button></div>}
     {view==="menu"&&round?.invitation?.active&&<InvitationBanner round={round}/>}

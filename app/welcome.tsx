@@ -5,6 +5,7 @@ import { ArrowUpRight, Coffee, Pause, Play } from "lucide-react";
 import type { DrinkSceneHandle } from "./drink-scene";
 import Club from "./club";
 import { Brand } from "./ui";
+import { BRAND_NAME } from "../lib/model";
 import "./welcome.css";
 
 type Phase = "welcome" | "leaving" | "menu";
@@ -95,7 +96,7 @@ export default function Welcome() {
 
   return <div className="welcome-experience" style={{ "--welcome-duration": `${TRANSITION_MS}ms`, "--reveal-x": origin.x, "--reveal-y": origin.y, "--welcome-top": frame.top, "--welcome-height": frame.height, "--welcome-width": frame.width } as SceneStyle}>
     {phase !== "menu" && <div ref={screen} className={`welcome-screen${paused ? " is-paused" : ""}${phase === "leaving" ? " is-leaving" : ""}`} inert={phase === "leaving"} aria-hidden={phase === "leaving" ? true : undefined}>
-      <div className="welcome-watermark" aria-hidden="true">VÊ RỜ</div>
+      <div className="welcome-watermark" aria-hidden="true">{BRAND_NAME}</div>
       <header className="welcome-header"><Brand /><a className="welcome-admin" href="/admin">Quản lý <ArrowUpRight size={14} /></a></header>
       <main className="welcome-main">
         <div className="welcome-story">

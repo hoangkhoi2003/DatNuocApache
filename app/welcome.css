@@ -32,7 +32,7 @@
 .welcome-enter:active { transform: translateY(0); }
 .welcome-enter:disabled { opacity: 1; }
 .welcome-actions > p { display: flex; gap: 8px; align-items: center; color: #b5c1ac; font-size: 10px; margin-top: 19px; line-height: 1.7; }
-.welcome-watermark { position: absolute; bottom: -8vw; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--serif); font-size: 38vw; letter-spacing: -3vw; line-height: 1; color: #c6d3b407; pointer-events: none; z-index: -1; }
+.welcome-watermark { position: absolute; bottom: -8vw; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--serif); font-size: 23vw; letter-spacing: -1.4vw; line-height: 1; color: #c6d3b407; pointer-events: none; z-index: -1; }
 .welcome-footer { padding-top: 16px; padding-bottom: 24px; color: #b8c2ad; font-size: 9px; letter-spacing: 1.8px; }
 .welcome-motion { display: flex; align-items: center; gap: 7px; min-height: 36px; color: #b8c2ad; font-size: 10px; letter-spacing: 0; }
 .welcome-motion:hover { color: #fff0cc; }
@@ -126,7 +126,7 @@
   .welcome-footer { padding: 9px 23px 17px; gap: 8px; }
   .welcome-footer > span { font-size: 7px; letter-spacing: 1.1px; max-width: 185px; line-height: 1.8; }
   .welcome-motion { font-size: 8px; gap: 5px; white-space: nowrap; }
-  .welcome-watermark { bottom: 80px; font-size: 43vw; }
+  .welcome-watermark { bottom: 80px; font-size: 24vw; }
 
 }
 @media (max-width: 700px) and (max-height: 740px) {
