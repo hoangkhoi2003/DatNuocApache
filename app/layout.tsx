@@ -4,7 +4,7 @@ import "./celebration-orders.css";
 import "./menu-items.css";
 
 export const metadata: Metadata = {
-  title: "datnuocVR",
+  title: "tramnuocvero",
   description: "Đặt nước trong đây nhe.",
   icons: {
     icon: "/favicon.svg",

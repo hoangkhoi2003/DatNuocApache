@@ -12,7 +12,7 @@ export type Order = { id: string; userId: string; roundId: string; name: string;
 export type State = { ownerId: string; shops: Shop[]; rounds: Round[]; activeRoundId: string; orders: Order[] };
 export type Viewer = { signedIn: boolean; name: string; admin: boolean };
 export type PublicState = Omit<State, "ownerId"> & { viewer: Viewer; team: {people:number; cups:number}; payments?: PaymentView[] };
-export const BRAND_NAME = "trạm nước VR";
+export const BRAND_NAME = "trạm nước Vê Rờ";
 export const MAX_MENU_IMAGES = 20;
 export const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 export const sugarOptions = ["Bình thường", "70% đường", "50% đường", "30% đường", "Không đường"];
