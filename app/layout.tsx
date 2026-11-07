@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./celebration-orders.css";
 import "./menu-items.css";
+import "./multi-shop.css";
 
 export const metadata: Metadata = {
   title: "tramnuocvero",

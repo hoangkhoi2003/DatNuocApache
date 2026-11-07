@@ -1,4 +1,4 @@
-import { MAX_MENU_IMAGES, artFor, iceOptions, isOpen, itemKind, orderRevision, sugarOptions, type CartItem, type Drink, type State } from "./model";
+import { MAX_MENU_IMAGES, artFor, iceOptions, isOpen, itemKind, itemShopId, orderRevision, roundEditReason, roundRevision, roundShopIds, sugarOptions, type CartItem, type Drink, type State } from "./model";
 import { paymentRecipients } from "./payments";
 export class UserError extends Error { constructor(message: string, public status = 400) { super(message); } }
 function str(value: unknown, max = 100, min = 1): string {
@@ -19,10 +19,26 @@ function menuImageIds(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > MAX_MENU_IMAGES || value.some(id => typeof id !== "string" || !/^[a-f0-9-]+\.(png|jpg|webp)$/.test(id)) || new Set(value).size !== value.length) throw new UserError("Chọn tối đa " + MAX_MENU_IMAGES + " ảnh menu hợp lệ, không trùng nhau.");
   return value as string[];
 }
+function selectedShopIds(state: State, payload: Record<string, unknown>): string[] {
+  const ids = payload.shopIds ?? [payload.shopId];
+  if (!Array.isArray(ids) || !ids.length || ids.length > 50 || new Set(ids).size !== ids.length ||
+    ids.some(id => typeof id !== "string" || !state.shops.some(shop => shop.id === id && !shop.archived))) {
+    throw new UserError("Quán không tồn tại hoặc danh sách chưa hợp lệ. Chọn ít nhất một quán đang có trong thư viện, không trùng nhau.");
+  }
+  return ids as string[];
+}
+function roundTimes(payload: Record<string, unknown>, now: number) {
+  const deadline = new Date(String(payload.deadline)), delivery = new Date(String(payload.delivery));
+  if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= now || deadline.getTime() > now + 90 * 86400000) {
+    throw new UserError("Giờ chốt phải ở tương lai, trong vòng 90 ngày.");
+  }
+  if (!Number.isFinite(delivery.getTime()) || delivery < deadline) throw new UserError("Giờ nhận cần sau giờ chốt.");
+  return {deadline: deadline.toISOString(), delivery: delivery.toISOString()};
+}
 export function applyMutation(state: State, userId: string, payload: Record<string, unknown>, now = Date.now()): State {
   const admin = !!state.ownerId && state.ownerId === userId;
   const action = payload.action;
-  const ownerActions = ["saveShop", "setMenuImages", "setItemImage", "removeOrderItem", "deleteShop", "createRound", "setStatus", "toggleAvailable", "markPaid", "savePayment", "setPaymentStatus", "markRecipientPaid", "setInvitation"];
+  const ownerActions = ["saveShop", "setMenuImages", "setItemImage", "removeOrderItem", "deleteShop", "createRound", "updateRound", "setStatus", "toggleAvailable", "markPaid", "savePayment", "setPaymentStatus", "markRecipientPaid", "setInvitation"];
   if (ownerActions.includes(String(action)) && !admin) throw new UserError("Chỉ người quản lý được thực hiện thao tác này.", 403);
   if (action === "setInvitation") {
     const round = state.rounds.find(r => r.id === payload.roundId);
@@ -143,23 +159,40 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
     const shop = state.shops.find(s => s.id === payload.shopId);
     if (!shop) throw new UserError("Không tìm thấy quán.",404);
     if (shop.archived) return state;
-    const active = state.rounds.find(r => r.id === state.activeRoundId && r.shopId === shop.id);
+    const active = state.rounds.find(r => r.id === state.activeRoundId && roundShopIds(r).includes(shop.id));
     if (active && active.status !== "arrived") throw new UserError("Quán đang dùng cho đợt hiện tại. Hãy hoàn tất đợt hoặc chuyển sang quán khác trước khi xóa.");
     shop.archived = true;
     shop.updatedAt = new Date(now).toISOString();
     if (active) state.activeRoundId = "";
   } else if (action === "createRound") {
-    const shopId = str(payload.shopId);
-    if (!state.shops.some(s => s.id === shopId && !s.archived)) throw new UserError("Quán không tồn tại.");
-    const deadline = new Date(String(payload.deadline)), delivery = new Date(String(payload.delivery));
-    if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= now || deadline.getTime() > now + 90 * 86400000) throw new UserError("Giờ chốt phải ở tương lai, trong vòng 90 ngày.");
-    if (!Number.isFinite(delivery.getTime()) || delivery < deadline) throw new UserError("Giờ nhận cần sau giờ chốt.");
+    const shopIds = selectedShopIds(state, payload);
+    const times = roundTimes(payload, now);
+    const title = str(payload.title, 120);
     const old = state.rounds.find(r => r.id === state.activeRoundId);
     if (old && isOpen(old, now) && state.orders.some(o => o.roundId === old.id)) throw new UserError("Hãy chốt đợt hiện tại trước khi mở đợt mới.");
     if (old && old.status === "open") old.status = "closed";
     if (state.rounds.length >= 300) throw new UserError("Đã đạt giới hạn 300 đợt.");
-    const round = { id: crypto.randomUUID(), shopId, title: str(payload.title, 120), deadline: deadline.toISOString(), delivery: delivery.toISOString(), status: "open" as const, createdAt: new Date(now).toISOString() };
+    const round = { id: crypto.randomUUID(), shopId: shopIds[0], shopIds, title, ...times, status: "open" as const, createdAt: new Date(now).toISOString() };
     state.rounds.push(round); state.activeRoundId = round.id;
+  } else if (action === "updateRound") {
+    const round = state.rounds.find(r => r.id === payload.roundId);
+    if (!round) throw new UserError("Không tìm thấy đợt đặt.", 404);
+    if (payload.expectedRound !== roundRevision(round)) throw new UserError("Đợt vừa được cập nhật. Đóng và mở lại phần sửa đợt.", 409);
+    const reason = roundEditReason(round, state.orders);
+    if (reason) throw new UserError(reason);
+    const shopIds = selectedShopIds(state, payload);
+    const times = roundTimes(payload, now);
+    const title = str(payload.title, 120);
+    if (payload.reopen !== undefined && typeof payload.reopen !== "boolean") throw new UserError("Trạng thái mở lại chưa hợp lệ.");
+    if (payload.reopen && round.id !== state.activeRoundId) throw new UserError("Chỉ có thể mở lại đợt hiện tại.");
+    const removedWithOrders = state.orders.some(order => order.roundId === round.id &&
+      order.items.some(item => !shopIds.includes(itemShopId(item, round))));
+    if (removedWithOrders) throw new UserError("Quán đã có món được đặt trong đợt, không thể bỏ quán này.");
+    // Keep the legacy fallback stable even if the displayed shops are reordered.
+    round.shopId = shopIds.includes(round.shopId) ? round.shopId : shopIds[0];
+    round.shopIds = shopIds; round.title = title;
+    round.deadline = times.deadline; round.delivery = times.delivery;
+    if (payload.reopen) round.status = "open";
   } else if (action === "setStatus") {
     const round = state.rounds.find(r => r.id === payload.roundId);
     if (!round) throw new UserError("Không tìm thấy đợt đặt.");
@@ -181,9 +214,13 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
     const edit = payload.editId ? state.orders.find(o => o.id === payload.editId && o.userId === userId && o.roundId === round!.id) : undefined;
     if (payload.editId && !edit) throw new UserError("Bạn chỉ có thể sửa đơn của mình.", 403);
     if (edit?.paid) throw new UserError("Đơn đã đánh dấu thanh toán. Nhờ người quản lý bỏ đánh dấu trước khi sửa.");
-    const shop = state.shops.find(s => s.id === round!.shopId)!;
     if (!Array.isArray(payload.items) || !payload.items.length || payload.items.length > 30) throw new UserError("Mỗi đơn cần từ 1 đến 30 dòng món.");
     const items: CartItem[] = payload.items.map(raw => {
+      if (!raw || typeof raw !== "object") throw new UserError("Món trong giỏ chưa hợp lệ.");
+      const shopId = raw.shopId ?? round!.shopId;
+      if (!roundShopIds(round).includes(shopId)) throw new UserError("Quán này không được mở trong đợt. Hãy chọn lại món.");
+      const shop = state.shops.find(s => s.id === shopId && !s.archived);
+      if (!shop) throw new UserError("Quán không còn nhận món trong đợt này.");
       const item = shop.items.find(i => i.id === raw.drinkId);
       if (!item || !item.available) throw new UserError("Một món trong giỏ đã hết. Vui lòng kiểm tra lại.");
       const variant = item.variants.find(v => v.name === raw.size);
@@ -196,7 +233,7 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
         if (!v) throw new UserError("Topping đã thay đổi. Hãy chọn lại.");
         return v;
       });
-      return { key: crypto.randomUUID(), drinkId: item.id, name: item.name, size: variant.name, price: variant.price + toppings.reduce((n: number, t: {price: number}) => n + t.price, 0), sugar: kind === "drink" ? raw.sugar : "", ice: kind === "drink" ? raw.ice : "", toppings: toppings.map((t: {name: string}) => t.name).sort(), note: str(raw.note || "", 200, 0), quantity: raw.quantity, art: item.art, kind, image: item.image || "" };
+      return { key: crypto.randomUUID(), drinkId: item.id, shopId: shop.id, shopName: shop.name, name: item.name, size: variant.name, price: variant.price + toppings.reduce((n: number, t: {price: number}) => n + t.price, 0), sugar: kind === "drink" ? raw.sugar : "", ice: kind === "drink" ? raw.ice : "", toppings: toppings.map((t: {name: string}) => t.name).sort(), note: str(raw.note || "", 200, 0), quantity: raw.quantity, art: item.art, kind, image: item.image || "" };
     });
     if (state.orders.length >= 5000) throw new UserError("Đã đạt giới hạn lưu trữ đơn.");
     const order = { id, userId, roundId: round!.id, name: str(payload.name, 60, 2), items, total: items.reduce((n, i) => n + i.price * i.quantity, 0), createdAt: edit?.createdAt || new Date(now).toISOString(), updatedAt: new Date(now).toISOString(), paid: false };

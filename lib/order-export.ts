@@ -1,4 +1,4 @@
-import { BRAND_NAME, itemKind, money, orderSummary, type Order, type OrderSummary, type PaymentView, type Round, type Shop } from "./model";
+import { BRAND_NAME, itemKind, itemShopName, money, ordersForShop, orderSummary, roundShopIds, type Order, type OrderSummary, type PaymentView, type Round, type Shop } from "./model";
 
 export type ExportAudience = "shop" | "team";
 export type ExportSummary = OrderSummary & {
@@ -7,8 +7,9 @@ export type ExportSummary = OrderSummary & {
   sections: (OrderSummary["sections"][number] & { details?: string[] })[];
 };
 
-export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], payment: PaymentView | undefined, audience: ExportAudience): ExportSummary {
-  const base = orderSummary(round, shop, orders, false);
+export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], payment: PaymentView | undefined, audience: ExportAudience, shops: Shop[] = [shop]): ExportSummary {
+  const scopedOrders = audience === "shop" ? ordersForShop(round, shop.id, orders) : orders;
+  const base = orderSummary(round, shop, scopedOrders, false);
   if (audience === "shop") return { ...base, title: "", brand: "APACHE 2", subtitle: "ĐƠN ĐẶT MÓN", showPrices: false,
     totalLabel: "TỔNG SỐ LƯỢNG: " + base.quantityLabel, footer: "Tên người đặt được ghi dưới từng món" };
 
@@ -21,7 +22,7 @@ export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], pa
   }));
   const invited = !!round.invitation?.active, final = !!payment?.version;
   const total = recipients.reduce((n, r) => n + r.amount, 0);
-  return { ...base, brand: BRAND_NAME, subtitle: "BILL CHI TIẾT CHO TEAM", byPerson: true, showPrices: true,
+  return { ...base, shop: roundShopIds(round).map(id => shops.find(s => s.id === id)?.name || orders.flatMap(o => o.items).find(i => i.shopId === id)?.shopName || "Quán trong đợt").join(" · "), brand: BRAND_NAME, subtitle: "BILL CHI TIẾT CHO TEAM", byPerson: true, showPrices: true,
     totalLabel: "TỔNG " + base.quantityLabel + " · " + (invited ? "TEAM CẦN TRẢ: 0đ" : final ? "BILL CUỐI: " + money(total) : "TẠM TÍNH: " + money(base.total)),
     footer: invited ? "Được mời nước · Không cần chuyển tiền" : final ? "Bill đã gồm điều chỉnh khuyến mãi / phụ phí" : "Tạm tính · Chưa chốt khuyến mãi / phí giao hàng",
     intro: ["Tiền món cả team: " + money(base.total),
@@ -30,7 +31,7 @@ export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], pa
       const own = relevant.filter(o => r.orderIds.includes(o.id));
       return { heading: r.name, total: r.amount, rows: own.flatMap(o => o.items.map(i => ({
         quantity: i.quantity, total: i.price * i.quantity, people: [],
-        description: [i.name, (itemKind(i) === "food" ? "Phần / loại: " : "Size ") + i.size, ...(itemKind(i) === "drink" ? ["Đường: " + (i.sugar || "Bình thường"), "Đá: " + (i.ice || "Bình thường")] : []),
+        description: [i.name, roundShopIds(round).length > 1 ? "Quán: " + itemShopName(i, round, shops) : "", (itemKind(i) === "food" ? "Phần / loại: " : "Size ") + i.size, ...(itemKind(i) === "drink" ? ["Đường: " + (i.sugar || "Bình thường"), "Đá: " + (i.ice || "Bình thường")] : []),
           i.toppings.length ? "Topping: " + i.toppings.join(", ") : "", i.note.trim() ? "Ghi chú: " + i.note.trim() : "", "Đơn giá " + money(i.price)].filter(Boolean).join(" · "),
       }))), details: ["Tiền món: " + money(r.subtotal), ...(r.discount ? ["Khuyến mãi: −" + money(r.discount)] : []), ...(r.surcharge ? ["Phụ phí: +" + money(r.surcharge)] : []),
         invited ? "Được mời · Cần chuyển: 0đ" : (final ? "Số tiền sau điều chỉnh: " : "Tạm tính: ") + money(r.amount),
@@ -41,7 +42,7 @@ export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], pa
 }
 
 export function shopOrderText(round: Round, shop: Shop, orders: Order[], byPerson = false) {
-  const summary = orderSummary(round, shop, orders, byPerson);
+  const summary = orderSummary(round, shop, ordersForShop(round, shop.id, orders), byPerson);
   return ["APACHE 2 — ĐƠN ĐẶT MÓN", shop.name, "Tổng: " + summary.quantityLabel, "",
     ...summary.sections.flatMap(section => [
       ...(section.heading ? [section.heading] : []),

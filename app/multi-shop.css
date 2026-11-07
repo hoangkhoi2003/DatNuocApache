@@ -1,0 +1,69 @@
+.round-shop-picker {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.round-shop-picker legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.round-shop-picker legend span { color: #73806b; font-size: 12px; font-weight: 400; }
+.round-shop-choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px;
+  margin-bottom: 8px;
+  border: 1px solid #e1e5d9;
+  border-radius: 12px;
+  background: #fffef8;
+  cursor: pointer;
+}
+.round-shop-choice.selected { border-color: #859c68; background: #f0f4e9; }
+.round-shop-choice input { accent-color: #526b3e; width: 17px; height: 17px; flex-shrink: 0; }
+.round-shop-choice img { width: 42px; height: 42px; object-fit: cover; border-radius: 9px; }
+.round-shop-choice > span { flex: 1; min-width: 0; }
+.round-shop-choice strong { display: block; font-size: 14px; }
+.round-shop-choice small { display: block; color: #73806b; font-size: 12px; margin-top: 4px; }
+.round-shop-choice > svg { flex-shrink: 0; color: #5a7347; }
+.shop-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 0 14px;
+  margin: 16px 0 5px;
+}
+.shop-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 11px 14px;
+  background: #fffdf6;
+  border: 1px solid #dfe4d7;
+  border-radius: 12px;
+  text-align: left;
+  transition: background .18s ease, border-color .18s ease;
+}
+.shop-tabs button[aria-pressed="true"] { background: #eaf0df; border-color: #829964; }
+.shop-tabs img { width: 35px; height: 35px; border-radius: 8px; object-fit: cover; }
+.shop-tabs strong { display: block; font-size: 13px; color: #3f5135; }
+.shop-tabs small { display: block; font-size: 11px; color: #73806b; margin-top: 4px; }
+.shop-tabs-intro { margin: 12px 0 0; color: #73806b; font-size: 12px; line-height: 1.6; }
+.item-shop-name { display: block; color: #5a7347; font-size: 11px; margin: 4px 0; font-weight: 500; }
+.shop-export-select { max-width: 380px; margin: 14px 0; }
+.round-edit-help { color: #73806b; font-size: 12px; line-height: 1.6; margin: 10px 0 15px; }
+@media (max-width: 700px) {
+  .shop-tabs { gap: 8px; margin-top: 12px; }
+  .shop-tabs button { padding: 10px; }
+  .shop-tabs strong { font-size: 12px; }
+  .round-shop-picker legend { flex-wrap: wrap; }
+  .shop-export-select { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .shop-tabs button { transition: none; } }

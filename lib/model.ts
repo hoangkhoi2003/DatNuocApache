@@ -6,8 +6,8 @@ export type PaymentSettings = { version: number; status: "draft" | "open" | "pau
 export type PaymentRecipient = { id: string; name: string; orderIds: string[]; subtotal: number; discount: number; surcharge: number; amount: number; reference: string; paid: boolean; reportedAt?: string; covered?: number; receivedAmount?: number };
 export type PaymentView = Omit<PaymentSettings, "finalTotal"> & { roundId: string; recipients: PaymentRecipient[]; subtotal?: number; finalTotal?: number; people?: number };
 export type Invitation = { active: boolean; host: string; message: string; version: number; updatedAt: string };
-export type Round = { id: string; shopId: string; title: string; deadline: string; delivery: string; status: "open" | "closed" | "ordered" | "arrived"; createdAt: string; payment?: PaymentSettings; invitation?: Invitation };
-export type CartItem = { key: string; drinkId: string; name: string; size: string; price: number; sugar: string; ice: string; toppings: string[]; note: string; quantity: number; art: string; kind?: ItemKind; image?: string };
+export type Round = { id: string; shopId: string; shopIds?: string[]; title: string; deadline: string; delivery: string; status: "open" | "closed" | "ordered" | "arrived"; createdAt: string; payment?: PaymentSettings; invitation?: Invitation };
+export type CartItem = { key: string; drinkId: string; shopId?: string; shopName?: string; name: string; size: string; price: number; sugar: string; ice: string; toppings: string[]; note: string; quantity: number; art: string; kind?: ItemKind; image?: string };
 export type Order = { id: string; userId: string; roundId: string; name: string; items: CartItem[]; total: number; createdAt: string; updatedAt?: string; paid: boolean; mine?: boolean; paymentReportedAt?: string };
 export type State = { ownerId: string; shops: Shop[]; rounds: Round[]; activeRoundId: string; orders: Order[] };
 export type Viewer = { signedIn: boolean; name: string; admin: boolean };
@@ -37,6 +37,33 @@ export function itemOptions(item: CartItem) {
 }
 export function orderRevision(order: Order) {
   return JSON.stringify([order.updatedAt || order.createdAt, order.total, order.items.map(i => [i.key, i.quantity, i.price])]);
+}
+export function roundShopIds(round?: Round): string[] {
+  if (!round) return [];
+  return round.shopIds?.length ? round.shopIds : [round.shopId];
+}
+export function itemShopId(item: CartItem, round: Round): string {
+  // Old orders and saved carts predate per-item shop snapshots.
+  return item.shopId || round.shopId;
+}
+export function itemShopName(item: CartItem, round: Round, shops: Shop[]): string {
+  return item.shopName || shops.find(shop => shop.id === itemShopId(item, round))?.name || "Quán trong đợt";
+}
+export function ordersForShop(round: Round, shopId: string, orders: Order[]): Order[] {
+  return orders.filter(order => order.roundId === round.id).flatMap(order => {
+    const items = order.items.filter(item => itemShopId(item, round) === shopId);
+    return items.length ? [{...order, items, total: items.reduce((sum, item) => sum + item.price * item.quantity, 0)}] : [];
+  });
+}
+export function roundRevision(round: Round): string {
+  return JSON.stringify([round.title, round.shopId, roundShopIds(round), round.deadline, round.delivery, round.status]);
+}
+export function roundEditReason(round: Round, orders: Order[], paymentVersion = round.payment?.version || 0): string {
+  if (round.status === "ordered" || round.status === "arrived") return "Đợt đã gửi quán hoặc đã nhận món.";
+  if (paymentVersion || orders.some(order => order.roundId === round.id && (order.paid || order.paymentReportedAt))) {
+    return "Đợt đã chốt bill hoặc có thông tin thanh toán.";
+  }
+  return "";
 }
 export const isOpen = (r?: Round, now = Date.now()) => !!r && r.status === "open" && new Date(r.deadline).getTime() > now;
 export const artFor = (s: string) => {
@@ -92,7 +119,7 @@ export function orderSummary(round: Round, shop: Shop, orders: Order[], byPerson
     for (const order of relevant) for (const item of order.items) {
       // Use structured fields, not the display label, so separators in names or
       // historical price changes cannot merge distinct order configurations.
-      const key = JSON.stringify([item.drinkId, item.name, item.size, item.sugar, item.ice, [...item.toppings].sort(), item.note.trim(), item.price]);
+      const key = JSON.stringify([itemShopId(item, round), item.drinkId, item.name, item.size, item.sugar, item.ice, [...item.toppings].sort(), item.note.trim(), item.price]);
       const row = groups.get(key) ?? { description: itemDescription(item), quantity: 0, total: 0, people: [] };
       row.quantity += item.quantity; row.total += item.quantity * item.price;
       row.people.push(order.name + " (" + item.quantity + ")"); groups.set(key, row);
