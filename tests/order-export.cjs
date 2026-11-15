@@ -1,8 +1,8 @@
 const { test } = require('node:test'), assert = require('node:assert/strict');
 const { seedState, itemDescription, orderSummary, summaryText, MAX_MENU_IMAGES, BRAND_NAME } = require('../.sites-runtime/tests/model.js');
 const { applyMutation } = require('../.sites-runtime/tests/mutations.js');
-const { layoutOrderImages, wrapImageText } = require('../.sites-runtime/tests/order-image.js');
-const { exportOrderSummary, shopOrderText } = require('../.sites-runtime/tests/order-export.js');
+const { layoutOrderImage, wrapImageText } = require('../.sites-runtime/tests/order-image.js');
+const { exportOrderSummary, shopOrderText, billText } = require('../.sites-runtime/tests/order-export.js');
 const { publicState } = require('../.sites-runtime/tests/privacy.js');
 function fixture() {
   const state = seedState('owner'), round = state.rounds[0], shop = state.shops[0];
@@ -44,34 +44,42 @@ test('person summary preserves each receipt and prices from order snapshots', ()
   assert.equal(s.sections.length, 2); assert.equal(s.total, 140000); assert.equal(s.sections[0].rows[0].total, 70000);
 });
 const measure = { font: '', measureText: text => ({ width: Array.from(text).length * 14 }) };
-test('shop image and copy contain APACHE 2, quantities and names without prices, website or defaults', () => {
-  const {round,shop,order,item}=fixture();
-  const orders=[order,{...order,id:'extra',name:'Bình',items:[{...item,sugar:'Không đường',ice:'Ít đá',toppings:['Pudding'],note:'Đá riêng'}]}];
-  const summary=exportOrderSummary(round,shop,orders,undefined,'shop');
-  const image=layoutOrderImages(summary,measure).flatMap(p=>[...p.header,...p.lines].map(l=>l.text)).join('\n');
-  for(const text of [image,shopOrderText(round,shop,orders),shopOrderText(round,shop,orders,true)]) {
-    assert.match(text,/APACHE 2/);assert.match(text,/An/);assert.match(text,/Bình/);assert.match(text,/2 × Cà phê sữa đá/);
-    assert.match(text,/Không đường/);assert.match(text,/Ít đá/);assert.match(text,/Pudding/);assert.match(text,/Đá riêng/);
-    assert.ok(!text.includes(BRAND_NAME));assert.ok(!text.includes('Bình thường'));assert.ok(!/\d[\d.]*đ/.test(text));
+const imageText = summary => layoutOrderImage(summary, measure).lines.map(line => line.text).join('\n');
+test('shop quantity has its own column and default units never hide meaningful choices', () => {
+  const { round, shop, order, item } = fixture();
+  item.size = '1 ly';
+  const special = { ...item, size: 'XL', ice: 'Ít đá', toppings: ['Pudding'], note: 'Đá riêng' };
+  const orders = [order, { ...order, id: 'extra', name: 'Bình', items: [special] }];
+  const summary = exportOrderSummary(round, shop, orders, undefined, 'shop');
+  const layout = layoutOrderImage(summary, measure);
+  const quantities = layout.lines.filter(l => l.align === 'right' && l.text === '2');
+  assert.equal(quantities.length, 2);
+  for (const line of quantities) assert.ok(layout.lines.some(l => l.y === line.y && l.text === item.name && l.x < line.x));
+  for (const text of [imageText(summary), shopOrderText(round, shop, orders), shopOrderText(round, shop, orders, true)]) {
+    for (const value of ['APACHE 2', 'An', 'Bình', 'XL', 'Ít đá', 'Pudding', 'Đá riêng']) assert.ok(text.includes(value));
+    assert.doesNotMatch(text, /1 ly|Bình thường|\d[\d.]*đ|trạm nước/i);
   }
 });
-test('team export reconciles grouped recipients, final discount and invitation receipts', () => {
-  const {state,round,shop,order}=fixture();state.orders=[order,{...order,id:'o2'},{...order,id:'o3',userId:'guest:b',name:'An'}];
-  round.status='closed';round.payment={version:1,status:'paused',locked:true,finalTotal:180000,qrImage:'',bankName:'',accountNumber:'',accountHolder:'',note:''};
-  let data=publicState(state,{userId:'owner',signedIn:true,name:'Admin'}),payment=data.payments[0];
-  let summary=exportOrderSummary(data.rounds[0],shop,data.orders,payment,'team');
-  assert.equal(summary.sections.length,2);assert.equal(summary.sections.reduce((n,s)=>n+s.total,0),180000);
-  assert.equal(summary.sections[0].rows.length,2);assert.match(summary.sections[0].rows[0].description,/Đường: Bình thường/);
-  assert.match(summary.sections[0].details.join(' '),/Khuyến mãi: −15.000đ/);
-  state.orders[0].paid=state.orders[1].paid=true;
-  round.invitation={active:true,host:'Chị Linh',message:'Mời cả team',version:1,updatedAt:''};
-  data=publicState(state,{userId:'owner',signedIn:true,name:'Admin'});payment=data.payments[0];
-  summary=exportOrderSummary(data.rounds[0],shop,data.orders,payment,'team');
-  assert.match(summary.totalLabel,/0đ/);assert.ok(summary.sections.every(s=>s.total===0));
-  assert.match(summary.sections[0].details.join(' '),/Đã nhận trước khi mời: 125.000đ/);
-  assert.match(summary.intro.join(' '),/Chị Linh/);
-  const image=layoutOrderImages(summary,measure).flatMap(p=>[...p.header,...p.lines].map(l=>l.text)).join(' ');
-  assert.match(image,/BILL CHI TIẾT CHO TEAM/);assert.match(image,/Khuyến mãi/);assert.match(image,/Đường: Bình thường/);
+
+test('team shares only recipient and team totals including discounts, fees and invitations', () => {
+  const { state, round, shop, order } = fixture();
+  state.orders = [order, { ...order, id: 'o2' }, { ...order, id: 'o3', userId: 'guest:b', name: 'An', paid: true }];
+  round.status = 'closed';
+  round.payment = { version: 1, status: 'paused', locked: true, finalTotal: 180000, qrImage: '', bankName: '', accountNumber: '', accountHolder: '', note: '' };
+  for (const [finalTotal, invited, expected] of [[180000,false,[125000,55000]], [220000,false,[145000,75000]], [180000,true,[0,0]]]) {
+    round.payment.finalTotal = finalTotal;
+    round.invitation = {active: invited, host: 'Chị Linh', message: '', version: 1, updatedAt: ''};
+    const data = publicState(state, { userId: 'owner', signedIn: true, name: 'Admin' });
+    const summary = exportOrderSummary(data.rounds[0], shop, data.orders, data.payments[0], 'team');
+    assert.deepEqual(summary.sections.map(s => s.total), expected);
+    assert.equal(summary.sections[0].rows.length, 2);
+    for (const text of [imageText(summary), billText(summary)]) {
+      assert.match(text, /Cà phê sữa đá/);
+      assert.doesNotMatch(text, /chưa thanh toán|khuyến mãi|phụ phí|điều chỉnh|đơn giá|đã nhận|nội dung chuyển/i);
+      assert.equal((text.match(/[\d.]+đ/g) || []).length, 3);
+      assert.match(text, new RegExp((invited ? 0 : finalTotal).toLocaleString('vi-VN') + 'đ'));
+    }
+  }
 });
 test('image wrapping keeps Vietnamese and long unbroken notes without truncation', () => {
   const text = 'Ít đá, không đường. ' + 'Ớ'.repeat(200) + '\nDòng cuối';
@@ -79,45 +87,24 @@ test('image wrapping keeps Vietnamese and long unbroken notes without truncation
   assert.equal(lines.join('').replace(/\s/g, ''), text.replace(/\s/g, ''));
   assert.ok(lines.every(l => measure.measureText(l).width <= 150));
 });
-test('every continuation page of a long personal bill identifies the recipient', () => {
-  const { round,shop,order,item }=fixture();
-  order.name='Ngọc Anh';order.items=Array.from({length:25},(_,i)=>({...item,key:'item-'+i,name:'Món riêng '+i,note:'Để đá riêng giúp mình',quantity:1}));
-  order.total=25*item.price;
-  const summary=exportOrderSummary(round,shop,[order],undefined,'team');
-  const pages=layoutOrderImages(summary,measure);
-  assert.ok(pages.length>1);
-  for (const page of pages.slice(1)) assert.equal(page.lines[0].text,'Ngọc Anh (tiếp)');
-  const text=pages.flatMap(p=>p.lines.map(l=>l.text)).join(' ');
-  for(let i=0;i<25;i++) assert.ok(text.includes('Món riêng '+i));
-  for(const page of pages) assert.ok(page.lines.every(l=>l.y+38<=page.height-60));
-});
-test('long image summaries paginate without losing rows or cutting footer/content', () => {
+test('one long image retains every row, recipient and final note beyond the old height limit', () => {
   const { round, shop, order, item } = fixture();
-  const orders = Array.from({ length: 90 }, (_, n) => ({ ...order, id: 'o' + n, name: 'Người ' + n, items: [{ ...item, name: 'Món riêng ' + n, note: 'Giữ nguyên ghi chú ' + 'dài '.repeat(50) }] }));
-  for (const byPerson of [false, true]) {
-    const summary = orderSummary(round, shop, orders, byPerson), pages = layoutOrderImages(summary, measure);
-    assert.ok(pages.length > 1);
-    const text = pages.flatMap(p => p.lines.map(l => l.text)).join(' ');
-    for (let n = 0; n < 90; n++) assert.ok(text.includes('Món riêng ' + n));
-    assert.equal((text.match(/Giữ nguyên/g) || []).length, 90);
-    for (const page of pages) {
-      assert.ok(page.height <= 1600 && page.width === 1080);
-      assert.ok(page.lines.every(l => l.y >= page.bodyTop && l.y + 38 <= page.height - 60));
-      assert.ok(page.header.some(l => l.text === BRAND_NAME));
-      assert.ok(page.lines.every(l => !l.text.includes('Bình thường')));
+  const orders = Array.from({length: 250}, (_, n) => ({...order, id: 'o'+n, name: 'Người-'+n+'!', items: [{...item, name: 'Món-'+n+'!', note: 'Ít cay nhé'}]}));
+  for (const audience of ['team', 'shop']) {
+    const summary = exportOrderSummary(round, shop, orders, undefined, audience);
+    const layout = layoutOrderImage(summary, measure);
+    const contents = layout.lines.map(l => l.text).join('\n');
+    assert.ok(layout.height > 14000);
+    assert.ok(layout.lines.every(l => l.y + 40 < layout.height));
+    assert.doesNotMatch(contents, /Trang \d|\(tiếp\)/);
+    for (let n=0;n<250;n++) {
+      assert.ok(contents.includes('Món-'+n+'!'));
+      assert.ok(contents.includes('Người-'+n+'!'));
     }
+    assert.equal((contents.match(/Ít cay nhé/g) || []).length, 250);
   }
 });
-test('a huge grouped recipient list splits across pages without dropping any recipient', () => {
-  const { round, shop, order } = fixture();
-  const orders = Array.from({ length: 600 }, (_, n) => ({ ...order, id: 'o' + n, name: 'Người-' + n }));
-  orders.unshift({ ...order, id: 'first', items: order.items.map(i => ({ ...i, drinkId: 'another', name: 'Món mở đầu' })) });
-  const pages = layoutOrderImages(orderSummary(round, shop, orders), measure);
-  assert.ok(pages.length > 1);
-  assert.ok(pages.every(p => p.lines.every(l => l.y + 38 <= p.height - 60)));
-  const text = pages.flatMap(p => p.lines.map(l => l.text)).join(' ');
-  for (let n = 0; n < 600; n++) assert.ok(text.includes('Người-' + n + ' (2)'));
-});
+
 const imageIds = count => Array.from({ length: count }, (_, n) => n.toString(16).padStart(8, '0') + '-aaaa-bbbb-cccc-0123456789ab.jpg');
 test('admin can manage twenty menu images without changing drinks, shop cover or orders', () => {
   const { state, shop, order } = fixture(); state.orders = [order]; shop.coverImage = imageIds(1)[0];

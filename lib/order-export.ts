@@ -1,52 +1,75 @@
-import { BRAND_NAME, itemKind, itemShopName, money, ordersForShop, orderSummary, roundShopIds, type Order, type OrderSummary, type PaymentView, type Round, type Shop } from "./model";
+import { itemDetails, itemShopName, money, normalize, ordersForShop, orderSummary, roundShopIds, type CartItem, type Order, type PaymentRecipient, type PaymentView, type Round, type Shop } from "./model";
 
 export type ExportAudience = "shop" | "team";
-export type ExportSummary = OrderSummary & {
-  brand?: string; subtitle?: string; showPrices?: boolean; totalLabel?: string; footer?: string;
-  intro?: string[];
-  sections: (OrderSummary["sections"][number] & { details?: string[] })[];
+type BillRow = { name: string; details: string; quantity: number; people: string[] };
+type BillSection = { heading: string; total?: number; rows: BillRow[] };
+export type ExportSummary = {
+  audience: ExportAudience;
+  shop: string;
+  delivery: string;
+  totalLabel: string;
+  sections: BillSection[];
 };
 
-export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], payment: PaymentView | undefined, audience: ExportAudience, shops: Shop[] = [shop]): ExportSummary {
-  const scopedOrders = audience === "shop" ? ordersForShop(round, shop.id, orders) : orders;
-  const base = orderSummary(round, shop, scopedOrders, false);
-  if (audience === "shop") return { ...base, title: "", brand: "APACHE 2", subtitle: "ĐƠN ĐẶT MÓN", showPrices: false,
-    totalLabel: "TỔNG SỐ LƯỢNG: " + base.quantityLabel, footer: "Tên người đặt được ghi dưới từng món" };
+function billRow(item: CartItem, quantity = item.quantity, people: string[] = [], shopName = ""): BillRow {
+  const unit = normalize(item.size).replace(/\s+/g, " ");
+  const generic = /^(?:(?:0?1|mot)\s*)?(?:ly|coc|phan|suat|chai|hop|cai|chen|to|goi|bich|hu)$/.test(unit)
+    || ["tieu chuan", "mac dinh", "binh thuong"].includes(unit);
+  const variant = generic ? "" : item.size;
+  const details = [shopName, itemDetails(item, variant)].filter(Boolean).join(" · ");
+  return { name: item.name, details, quantity, people };
+}
 
-  const relevant = orders.filter(o => o.roundId === round.id);
-  // Server recipient IDs preserve separate bills for people who share a name.
-  const recipients = payment?.roundId === round.id ? payment.recipients : relevant.map(o => ({
-    id: o.id, name: o.name, orderIds: [o.id], subtotal: o.total, discount: 0, surcharge: 0,
-    amount: round.invitation?.active ? 0 : o.total, paid: o.paid, reference: "", reportedAt: o.paymentReportedAt,
-    receivedAmount: round.invitation?.active && o.paid ? o.total : 0,
-  }));
-  const invited = !!round.invitation?.active, final = !!payment?.version;
-  const total = recipients.reduce((n, r) => n + r.amount, 0);
-  return { ...base, shop: roundShopIds(round).map(id => shops.find(s => s.id === id)?.name || orders.flatMap(o => o.items).find(i => i.shopId === id)?.shopName || "Quán trong đợt").join(" · "), brand: BRAND_NAME, subtitle: "BILL CHI TIẾT CHO TEAM", byPerson: true, showPrices: true,
-    totalLabel: "TỔNG " + base.quantityLabel + " · " + (invited ? "TEAM CẦN TRẢ: 0đ" : final ? "BILL CUỐI: " + money(total) : "TẠM TÍNH: " + money(base.total)),
-    footer: invited ? "Được mời nước · Không cần chuyển tiền" : final ? "Bill đã gồm điều chỉnh khuyến mãi / phụ phí" : "Tạm tính · Chưa chốt khuyến mãi / phí giao hàng",
-    intro: ["Tiền món cả team: " + money(base.total),
-      ...(invited ? ["Người mời: " + round.invitation!.host, "Thanh toán đã đóng. Mọi người không cần chuyển tiền."] : final ? ["Khuyến mãi / phụ phí được chia đều theo người nhận."] : ["Chưa chốt bill cuối cùng. Số tiền này có thể thay đổi."])],
-    sections: recipients.map(r => {
-      const own = relevant.filter(o => r.orderIds.includes(o.id));
-      return { heading: r.name, total: r.amount, rows: own.flatMap(o => o.items.map(i => ({
-        quantity: i.quantity, total: i.price * i.quantity, people: [],
-        description: [i.name, roundShopIds(round).length > 1 ? "Quán: " + itemShopName(i, round, shops) : "", (itemKind(i) === "food" ? "Phần / loại: " : "Size ") + i.size, ...(itemKind(i) === "drink" ? ["Đường: " + (i.sugar || "Bình thường"), "Đá: " + (i.ice || "Bình thường")] : []),
-          i.toppings.length ? "Topping: " + i.toppings.join(", ") : "", i.note.trim() ? "Ghi chú: " + i.note.trim() : "", "Đơn giá " + money(i.price)].filter(Boolean).join(" · "),
-      }))), details: ["Tiền món: " + money(r.subtotal), ...(r.discount ? ["Khuyến mãi: −" + money(r.discount)] : []), ...(r.surcharge ? ["Phụ phí: +" + money(r.surcharge)] : []),
-        invited ? "Được mời · Cần chuyển: 0đ" : (final ? "Số tiền sau điều chỉnh: " : "Tạm tính: ") + money(r.amount),
-        ...(invited ? (r.receivedAmount ? ["Đã nhận trước khi mời: " + money(r.receivedAmount) + " · Liên hệ quản lý để đối chiếu."] : r.paid || r.reportedAt ? ["Có thông tin chuyển trước khi mời · Liên hệ quản lý để đối chiếu."] : []) : [r.amount === 0 ? "Không cần chuyển tiền" : r.paid ? "Đã xác nhận nhận tiền" : r.reportedAt ? "Đã báo chuyển · Chờ quản lý xác nhận" : "Chưa thanh toán", ...(final && r.reference ? ["Nội dung chuyển: " + r.reference] : [])]),
-      ] };
-    }),
+function shopBill(round: Round, shop: Shop, orders: Order[], byPerson = false): ExportSummary {
+  const summary = orderSummary(round, shop, ordersForShop(round, shop.id, orders), byPerson);
+  return {
+    audience: "shop", shop: shop.name, delivery: round.delivery, totalLabel: "Tổng số lượng: " + summary.cups,
+    sections: summary.sections.map(section => ({
+      heading: section.heading,
+      rows: section.rows.map(row => billRow(row.item, row.quantity, row.people)),
+    })),
   };
 }
 
+export function teamBill(round: Round, shops: Shop[], orders: Order[],
+  recipients?: Pick<PaymentRecipient, "name" | "amount" | "orderIds">[], provisional = true): ExportSummary {
+  const relevant = orders.filter(o => o.roundId === round.id);
+  const byId = new Map(relevant.map(order => [order.id, order]));
+  const multiShop = roundShopIds(round).length > 1;
+  const groups = recipients ?? relevant.map(o => ({ name: o.name, amount: o.total, orderIds: [o.id] }));
+  const sections = groups.map(person => ({
+    heading: person.name,
+    total: round.invitation?.active ? 0 : person.amount,
+    rows: person.orderIds.flatMap(id => (byId.get(id)?.items ?? []).map(item =>
+      billRow(item, item.quantity, [], multiShop ? itemShopName(item, round, shops) : ""))),
+  }));
+  const amount = sections.reduce((sum, section) => sum + section.total, 0);
+  const label = provisional && !round.invitation?.active ? "Tổng tạm tính" : "Tổng cả team";
+  return { audience: "team", shop: "", delivery: round.delivery, totalLabel: label + ": " + money(amount), sections };
+}
+
+export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], payment: PaymentView | undefined,
+  audience: ExportAudience, shops: Shop[] = [shop]): ExportSummary {
+  if (audience === "shop") return shopBill(round, shop, orders);
+  const current = payment?.roundId === round.id ? payment : undefined;
+  return teamBill(round, shops, orders, current?.recipients, !current?.version);
+}
+
+export function billText(summary: ExportSummary): string {
+  const lines = summary.audience === "shop" ? ["APACHE 2 — ĐƠN ĐẶT MÓN", summary.shop] : ["Bill team"];
+  lines.push(summary.totalLabel);
+  for (const section of summary.sections) {
+    if (section.heading) lines.push("", section.total === undefined ? section.heading : section.heading + " — " + money(section.total));
+    for (const row of section.rows) {
+      if (!section.heading) lines.push("");
+      lines.push(row.name + "  |  SL: " + row.quantity);
+      if (row.details) lines.push("  " + row.details);
+      if (row.people.length) lines.push("  Người đặt: " + row.people.join(", "));
+    }
+  }
+  return lines.join("\n");
+}
+
 export function shopOrderText(round: Round, shop: Shop, orders: Order[], byPerson = false) {
-  const summary = orderSummary(round, shop, ordersForShop(round, shop.id, orders), byPerson);
-  return ["APACHE 2 — ĐƠN ĐẶT MÓN", shop.name, "Tổng: " + summary.quantityLabel, "",
-    ...summary.sections.flatMap(section => [
-      ...(section.heading ? [section.heading] : []),
-      ...section.rows.flatMap(row => [row.quantity + " × " + row.description, ...(row.people.length ? ["  " + row.people.join(", ")] : []), ""]),
-    ]),
-  ].join("\n");
+  return billText(shopBill(round, shop, orders, byPerson));
 }

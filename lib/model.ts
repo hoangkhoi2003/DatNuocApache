@@ -96,13 +96,16 @@ export function seedState(ownerId = ""): State {
   };
 }
 
-export function itemDescription(item: CartItem) {
+export function itemDetails(item: CartItem, variant = item.size) {
   const custom = (value: string) => value.trim() && normalize(value) !== "binh thuong";
-  return [item.name, item.size, itemKind(item) === "drink" && custom(item.sugar) ? item.sugar : "", itemKind(item) === "drink" && custom(item.ice) ? item.ice : "",
+  return [variant, itemKind(item) === "drink" && custom(item.sugar) ? item.sugar : "", itemKind(item) === "drink" && custom(item.ice) ? item.ice : "",
     item.toppings.length ? "+ " + [...item.toppings].sort().join(", ") : "",
     item.note.trim() ? "Ghi chú: " + item.note.trim() : ""].filter(Boolean).join(" · ");
 }
-export type SummaryRow = { description: string; quantity: number; total: number; people: string[] };
+export function itemDescription(item: CartItem) {
+  return [item.name, itemDetails(item)].filter(Boolean).join(" · ");
+}
+export type SummaryRow = { item: CartItem; description: string; quantity: number; total: number; people: string[] };
 export type SummarySection = { heading: string; total?: number; rows: SummaryRow[] };
 export type OrderSummary = { title: string; shop: string; delivery: string; cups: number; quantityLabel?: string; total: number; byPerson: boolean; sections: SummarySection[] };
 export function orderSummary(round: Round, shop: Shop, orders: Order[], byPerson = false): OrderSummary {
@@ -112,7 +115,7 @@ export function orderSummary(round: Round, shop: Shop, orders: Order[], byPerson
   const sections: SummarySection[] = [];
   if (byPerson) for (const order of relevant) sections.push({
     heading: order.name, total: order.total,
-    rows: order.items.map(i => ({ description: itemDescription(i), quantity: i.quantity, total: i.quantity * i.price, people: [] })),
+    rows: order.items.map(i => ({ item: i, description: itemDescription(i), quantity: i.quantity, total: i.quantity * i.price, people: [] })),
   });
   else {
     const groups = new Map<string, SummaryRow>();
@@ -120,7 +123,7 @@ export function orderSummary(round: Round, shop: Shop, orders: Order[], byPerson
       // Use structured fields, not the display label, so separators in names or
       // historical price changes cannot merge distinct order configurations.
       const key = JSON.stringify([itemShopId(item, round), item.drinkId, item.name, item.size, item.sugar, item.ice, [...item.toppings].sort(), item.note.trim(), item.price]);
-      const row = groups.get(key) ?? { description: itemDescription(item), quantity: 0, total: 0, people: [] };
+      const row = groups.get(key) ?? { item, description: itemDescription(item), quantity: 0, total: 0, people: [] };
       row.quantity += item.quantity; row.total += item.quantity * item.price;
       row.people.push(order.name + " (" + item.quantity + ")"); groups.set(key, row);
     }

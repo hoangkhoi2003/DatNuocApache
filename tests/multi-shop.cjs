@@ -182,12 +182,12 @@ test("shop copy and image exports contain only that shop's quantities, no team p
   assert.equal(sliced.length, 1); assert.equal(sliced[0].total, 40000);
   for (const byPerson of [false, true]) {
     const text = shopOrderText(round, shopB, state.orders, byPerson);
-    assert.match(text, /2 × Bánh tráng/);
+    assert.match(text, /Bánh tráng.*SL: 2/);
     assert.ok(!text.includes("Cà phê sữa đá")); assert.ok(!text.includes("Bình thường"));
     assert.ok(!text.includes("35.000đ")); assert.match(text, /APACHE 2/);
   }
   const exported = exportOrderSummary(round, shopB, state.orders, undefined, "shop");
-  assert.equal(exported.cups, 2); assert.equal(exported.sections[0].rows.length, 1);
+  assert.equal(exported.totalLabel, "Tổng số lượng: 2"); assert.equal(exported.sections[0].rows.length, 1);
   assert.equal(state.orders[0].items.length, 2);
 });
 test("one person buying from two shops receives one discount share and one full team bill", () => {
@@ -201,9 +201,10 @@ test("one person buying from two shops receives one discount share and one full 
   assert.deepEqual(recipients.map(r => r.discount), [10000, 10000]);
   const publicData = publicState(state, { userId: "owner", signedIn: true, name: "Host" });
   const team = exportOrderSummary(round, state.shops[1], publicData.orders, publicData.payments[0], "team", state.shops);
-  assert.equal(team.cups, 3); assert.equal(team.total, 75000); assert.equal(team.sections.length, 2);
-  assert.match(team.shop, /Mộc Morning Café/); assert.match(team.shop, /Quán B/);
-  assert.match(team.sections[0].rows.map(r => r.description).join(" "), /Quán:/);
+  assert.equal(team.totalLabel, "Tổng tạm tính: 75.000đ");
+  assert.equal(team.sections.length, 2);
+  const details = team.sections[0].rows.map(row => row.details).join(" ");
+  assert.match(details, /Mộc Morning Café/); assert.match(details, /Quán B/);
 });
 test("summary grouping never merges identical drink IDs from distinct shops", () => {
   const state = multi();

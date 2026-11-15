@@ -5,7 +5,7 @@ const {applyMutation}=require('../.sites-runtime/tests/mutations.js');
 const {parseMenuTxt,mergeMenuTxt}=require('../.sites-runtime/tests/menu-txt.js');
 const {parseMenuLines,mergeDraftRows}=require('../.sites-runtime/tests/menu-parser.js');
 const {exportOrderSummary,shopOrderText}=require('../.sites-runtime/tests/order-export.js');
-const {layoutOrderImages}=require('../.sites-runtime/tests/order-image.js');
+const {layoutOrderImage}=require('../.sites-runtime/tests/order-image.js');
 const photo='11111111-1111-4111-8111-111111111111.jpg';
 function fixture(){const s=seedState('owner');s.rounds[0].deadline=new Date(Date.now()+3600000).toISOString();s.shops[0].items.push({id:'food',name:'Bánh tráng trộn',category:'Bánh tráng',kind:'food',image:photo,description:'',variants:[{name:'1 phần',price:20000}],toppings:[{name:'Trứng cút',price:5000}],available:true,art:'food'});return s;}
 function order(){return {action:'placeOrder',id:'mixed',roundId:'first-morning',name:'An',items:[{drinkId:'sample-0',size:'M',sugar:'50% đường',ice:'Ít đá',toppings:[],quantity:1},{drinkId:'food',kind:'drink',image:'bad.png',price:1,size:'1 phần',sugar:'Nhiều đường',ice:'Không đá',toppings:['Trứng cút'],quantity:2,note:'Ít cay'}]};}
@@ -28,8 +28,16 @@ test('food: mixed orders snapshot server kind/photo and price, food omits sugar/
  const bad=order();bad.items[0].sugar='';assert.throws(()=>applyMutation(fixture(),'guest',bad),/Tùy chọn/);
 });
 test('food: shop text and both PNG audiences retain food note, correct counts and no drink fields',()=>{
- const s=fixture();const p=order();p.items=p.items.slice(1);applyMutation(s,'guest',p);const text=shopOrderText(s.rounds[0],s.shops[0],s.orders);assert.match(text,/2 phần/);assert.match(text,/Ít cay/);assert.ok(!/ly|đường|đá|25.000/.test(text));
- for(const audience of ['shop','team']){const summary=exportOrderSummary(s.rounds[0],s.shops[0],s.orders,undefined,audience);const pages=layoutOrderImages(summary,{font:'',measureText:t=>({width:t.length*14})});const text=pages.flatMap(p=>[...p.header,...p.lines]).map(l=>l.text).join(' ');assert.match(text,/2 phần/);assert.ok(!/Đường:|Đá:|Size /.test(text));if(audience==='team'){assert.match(text,/Phần \/ loại: 1 phần/);assert.match(text,/50.000đ/);}}
+ const s=fixture(), p=order(); p.items=p.items.slice(1); applyMutation(s,'guest',p);
+ const copied=shopOrderText(s.rounds[0],s.shops[0],s.orders);
+ assert.match(copied,/SL: 2/); assert.match(copied,/Ít cay/); assert.doesNotMatch(copied,/1 phần|đường|đá|25.000/);
+ for(const audience of ['shop','team']){
+   const summary=exportOrderSummary(s.rounds[0],s.shops[0],s.orders,undefined,audience);
+   const layout=layoutOrderImage(summary,{font:'',measureText:t=>({width:t.length*14})});
+   const text=layout.lines.map(l=>l.text).join(' ');
+   assert.match(text,/Trứng cút/); assert.match(text,/Ít cay/); assert.doesNotMatch(text,/1 phần|Đường:|Đá:|Size /);
+   if(audience==='team')assert.match(text,/50.000đ/);
+ }
  const legacy={...s.orders[0].items[0],kind:undefined,sugar:'Không đường',ice:'Không đá'};assert.ok(!itemDescription(legacy).includes('Không đường'));
 });
 test('food: TXT and OCR retain categories, reimports preserve chosen photo and explicit kind',()=>{

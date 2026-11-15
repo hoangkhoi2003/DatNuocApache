@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Check, Clock3, Gift, Search, Trash2, X } from "lucide-react";
 import { itemKind, itemShopName, roundShopIds, quantityLabel, money, normalize, type CartItem, type Order, type PaymentRecipient, type PaymentView, type PublicState, type Round, type Shop } from "../lib/model";
-import { paymentText } from "../lib/payments";
+import { billText, teamBill } from "../lib/order-export";
 import { Empty } from "./ui";
 import { RemoveOrderItem } from "./remove-order-item";
 
@@ -33,7 +33,7 @@ export function AdminOrders({ round, shops = [], orders, payment, posting, mutat
   }
   if (!orders.length) return <Empty title="Chưa có đơn trong đợt này" text="Team chọn món xong, danh sách sẽ tự cập nhật."/>;
   return <section className="order-desk" aria-label="Đơn hàng và đối soát">
-    <div className="order-desk-heading"><div><span className="eyebrow">TỪNG NGƯỜI · TỪNG MÓN</span><h2>Đơn của team <span>{rows.length} người</span></h2><p>Món, tùy chọn và số tiền của mỗi người ở cùng một chỗ.</p></div><button className="secondary" onClick={() => onCopy(paymentText(round, payment.recipients, {provisional:!payment.version,collectionOpen:payment.status==="open"}))}>Copy {invited ? "bill được mời" : "bill từng người"}</button></div>
+    <div className="order-desk-heading"><div><span className="eyebrow">TỪNG NGƯỜI · TỪNG MÓN</span><h2>Đơn của team <span>{rows.length} người</span></h2><p>Món, tùy chọn và số tiền của mỗi người ở cùng một chỗ.</p></div><button className="secondary" onClick={() => onCopy(billText(teamBill(round, shops, orders, payment.recipients, !payment.version)))}>Copy {invited ? "bill được mời" : "bill từng người"}</button></div>
     <div className="order-desk-tools"><label className="search-box"><Search size={18}/><input aria-label="Tìm người nhận hoặc món" placeholder="Tìm tên, món hoặc ghi chú…" value={query} onChange={e => setQuery(e.target.value)}/>{query && <button aria-label="Xóa tìm đơn" onClick={() => setQuery("")}><X size={16}/></button>}</label><span className="order-result-count" role="status">Hiện {visible.length}/{rows.length} người</span></div>
     <div className="order-filters" role="group" aria-label="Lọc trạng thái thanh toán">{(["all", ...(invited ? ["invited"] : ["unpaid", "reported", "paid"])] as Filter[]).map(f => <button key={f} aria-pressed={filter === f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>{labels[f]}<span>{f === "all" ? rows.length : rows.filter(r => status(r.recipient) === f).length}</span></button>)}</div>
     {!invited && <p className="order-desk-help">{payment.version ? "Kiểm tra giao dịch ngân hàng rồi xác nhận nhận tiền ở từng người." : "Chưa chốt bill cuối cùng. Số tiền bên dưới là giá món trước khuyến mãi."}</p>}

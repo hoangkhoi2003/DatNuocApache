@@ -1,14 +1,15 @@
 "use client";
 import { useRef, useState } from "react";
 import { Check, Copy, CreditCard, Download, LoaderCircle, QrCode, Upload } from "lucide-react";
-import { BRAND_NAME, money, type PaymentView, type PublicState, type Round } from "../lib/model";
-import { paymentText, previewRecipients } from "../lib/payments";
+import { BRAND_NAME, money, type Order, type Shop, type PaymentView, type PublicState, type Round } from "../lib/model";
+import { billText, teamBill } from "../lib/order-export";
+import { previewRecipients } from "../lib/payments";
 import { InvitedBill } from "./invitation";
 
 type Mutate = (payload: Record<string, unknown>, message?: string) => Promise<PublicState>;
 const failure = (e: unknown) => e instanceof Error ? e.message : "Chưa lưu được. Vui lòng thử lại.";
 
-export function AdminPayment({round, payment, mutate, posting, onCopy}:{round:Round;payment:PaymentView;mutate:Mutate;posting:boolean;onCopy:(text:string)=>void}) {
+export function AdminPayment({round, shops, orders, payment, mutate, posting, onCopy}:{round:Round;shops:Shop[];orders:Order[];payment:PaymentView;mutate:Mutate;posting:boolean;onCopy:(text:string)=>void}) {
   const [finalTotal, setFinalTotal] = useState(String(payment.finalTotal ?? 0));
   const [qrImage, setQrImage] = useState(payment.qrImage), [bankName, setBankName] = useState(payment.bankName);
   const [accountNumber, setAccountNumber] = useState(payment.accountNumber), [accountHolder, setAccountHolder] = useState(payment.accountHolder), [note, setNote] = useState(payment.note);
@@ -62,7 +63,7 @@ export function AdminPayment({round, payment, mutate, posting, onCopy}:{round:Ro
     </div>
     <div className="payment-actions"><div className="action-buttons">{opened ? <button className="secondary" disabled={busy} onClick={()=>action({action:"setPaymentStatus",status:"paused"},"Đã tạm đóng thanh toán, QR được ẩn với team.")}>Tạm đóng thanh toán</button> : <><button className="secondary" disabled={!editable || busy || !valid || (!dirty && !!payment.version)} onClick={()=>save()}>Lưu bill</button><button className="primary" disabled={!editable || busy || !valid} onClick={()=>save(true)}><QrCode size={17}/>{payment.locked ? "Mở lại thanh toán" : "Mở thanh toán"}</button></>}</div><p className="helper">{opened ? "Team vào Đơn của tui → Thanh toán để xem tiền và QR." : "Xem lại số tiền từng người trước khi mở thanh toán."}</p></div>
     {error && <p className="form-error" role="alert">{error}</p>}
-    {!!recipients.length && <details className="bill-breakdown"><summary>Xem cách chia bill · {recipients.length} người <span>{dirty ? "Có thay đổi chưa lưu" : ""}</span></summary><div className="payment-table-title"><h3>{dirty || !payment.version ? "Xem trước cách chia bill" : "Bill đã lưu"}</h3><button className="text-button" disabled={!valid || busy} onClick={()=>onCopy(paymentText(round, recipients, {provisional:dirty || !payment.version,collectionOpen:opened && !dirty}))}><Copy size={15}/>Copy bill thanh toán</button></div><div className="bill-preview-list">{recipients.map(r=><div key={r.id}><div><strong>{r.name}</strong><small>Tiền món {money(r.subtotal)}{r.discount ? " · giảm "+money(r.discount) : r.surcharge ? " · phụ phí "+money(r.surcharge) : ""}</small></div><b>{valid?money(r.amount):"—"}</b></div>)}</div><p className="helper payment-manual-note">Xác nhận nhận tiền ở mục Đơn & đối soát sau khi kiểm tra ngân hàng.</p></details>}
+    {!!recipients.length && <details className="bill-breakdown"><summary>Xem cách chia bill · {recipients.length} người <span>{dirty ? "Có thay đổi chưa lưu" : ""}</span></summary><div className="payment-table-title"><h3>{dirty || !payment.version ? "Xem trước cách chia bill" : "Bill đã lưu"}</h3><button className="text-button" disabled={!valid || busy} onClick={()=>onCopy(billText(teamBill(round, shops, orders, recipients, dirty || !payment.version)))}><Copy size={15}/>Copy bill thanh toán</button></div><div className="bill-preview-list">{recipients.map(r=><div key={r.id}><div><strong>{r.name}</strong><small>Tiền món {money(r.subtotal)}{r.discount ? " · giảm "+money(r.discount) : r.surcharge ? " · phụ phí "+money(r.surcharge) : ""}</small></div><b>{valid?money(r.amount):"—"}</b></div>)}</div><p className="helper payment-manual-note">Xác nhận nhận tiền ở mục Đơn & đối soát sau khi kiểm tra ngân hàng.</p></details>}
 
   </section>;
 }
