@@ -4,9 +4,10 @@ import { AlertCircle, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { categories, type DraftDrink } from "../lib/menu-parser";
 import { drinkCategories, foodCategories, itemKind, type Variant, type ItemKind } from "../lib/model";
 
-export function MenuReviewRow({ row, onChange, onDelete, sharedToppings, imagePreview, onImage }: {
+export function MenuReviewRow({ row, onChange, onDelete, sharedToppings, imagePreview, onImage, sugarDefault = true }: {
   row: DraftDrink; onChange: (value: Partial<DraftDrink>) => void; onDelete: () => void; sharedToppings: Variant[];
   imagePreview?: string; onImage: (file?: File) => void;
+  sugarDefault?: boolean;
 }) {
   const topping = row.category === "Topping", food = itemKind(row) === "food";
   const categoryId = useId(), fileInput = useRef<HTMLInputElement>(null);
@@ -31,6 +32,8 @@ export function MenuReviewRow({ row, onChange, onDelete, sharedToppings, imagePr
           onChange({category, ...(known ? {kind: itemKind({category})} : {})});
         }}/><datalist id={categoryId}>{suggestions.map(c => <option key={c} value={c}/>)}</datalist></label>
       </div>
+      {!food && <label className="check-row"><input type="checkbox" checked={row.sugarAdjustable ?? sugarDefault}
+        onChange={e => onChange({sugarAdjustable:e.target.checked})}/>Cho chọn lượng đường</label>}
       <div className="item-photo-editor">
         <button className="item-photo-preview" aria-label={"Chọn ảnh cho " + (row.name || "món")} onClick={() => fileInput.current?.click()}>{image ? <img src={image} alt={row.name || "Ảnh món"}/> : <ImagePlus size={26}/>}</button>
         <div><strong>Ảnh riêng của món</strong><p>Không bắt buộc · JPG, PNG, WebP · tối đa 8 MB</p><div className="item-photo-actions"><button className="text-button" onClick={() => fileInput.current?.click()}>{image ? "Đổi ảnh" : "Tải ảnh món"}</button>{image && <button className="text-button danger" onClick={() => onImage()}>Bỏ ảnh</button>}</div></div>

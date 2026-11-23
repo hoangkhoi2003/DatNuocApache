@@ -3,7 +3,8 @@ import type { ExportSummary } from "./order-export";
 
 type Measure = Pick<CanvasRenderingContext2D, "font" | "measureText">;
 type Line = { text: string; x: number; y: number; font: string; color: string; align: CanvasTextAlign };
-export type BillImage = { width: number; height: number; lines: Line[]; rules: number[] };
+export type QrArtwork = { source: CanvasImageSource; width: number; height: number };
+export type BillImage = { width: number; height: number; lines: Line[]; rules: number[]; qr?: QrArtwork & {x: number; y: number} };
 const WIDTH = 960, PAD = 52;
 const INK = "#263c31", MUTED = "#53685b", GREEN = "#245d45";
 const heading = "bold 40px Arial, sans-serif", bold = "bold 29px Arial, sans-serif";
@@ -29,7 +30,7 @@ export function wrapImageText(text: string, width: number, ctx: Measure): string
   return result;
 }
 
-export function layoutOrderImage(summary: ExportSummary, ctx: Measure): BillImage {
+export function layoutOrderImage(summary: ExportSummary, ctx: Measure, qrArtwork?: QrArtwork): BillImage {
   const shop = summary.audience === "shop";
   const lines: Line[] = [], rules: number[] = [];
   let y = 44;
@@ -85,7 +86,20 @@ export function layoutOrderImage(summary: ExportSummary, ctx: Measure): BillImag
     }
     if (!shop) { rules.push(y); y += 18; }
   }
-  return { width: WIDTH, height: Math.ceil(y + 25), lines, rules };
+  let qr: BillImage["qr"];
+  if (!shop && summary.paymentQr) {
+    if (!qrArtwork || qrArtwork.width <= 0 || qrArtwork.height <= 0) throw new Error("Chưa tải được ảnh QR. Thử lại để xuất đủ bill và QR.");
+    y += 16;
+    paragraph("Quét QR để chuyển khoản", bold, GREEN, content, 42);
+    const scale = Math.min(560 / qrArtwork.width, 680 / qrArtwork.height);
+    const width = Math.round(qrArtwork.width * scale), height = Math.round(qrArtwork.height * scale);
+    qr = {source:qrArtwork.source, x:Math.round((WIDTH - width) / 2), y, width, height};
+    y += height + 22;
+    for (const detail of [summary.paymentQr.bankName, summary.paymentQr.accountHolder, summary.paymentQr.accountNumber]) {
+      if (detail) paragraph(detail, body, INK, content, 34);
+    }
+  }
+  return { width: WIDTH, height: Math.ceil(y + 25), lines, rules, qr };
 }
 
 function firstAtOrAfter<T>(entries: T[], target: number, position: (entry: T) => number) {
@@ -122,6 +136,13 @@ export function drawImageBand(canvas: HTMLCanvasElement, image: BillImage, top: 
     if (line.y > top + height + 32) break;
     ctx.font = line.font; ctx.fillStyle = line.color; ctx.textAlign = line.align;
     ctx.fillText(line.text, line.x, line.y);
+  }
+  if (image.qr && image.qr.y < top + height && image.qr.y + image.qr.height > top) {
+    const qr = image.qr;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(qr.x, qr.y, qr.width, qr.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qr.source, qr.x, qr.y, qr.width, qr.height);
   }
   return ctx;
 }

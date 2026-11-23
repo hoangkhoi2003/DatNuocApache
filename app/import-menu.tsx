@@ -6,7 +6,7 @@ import { MenuScanSource, type ScanFile } from "./menu-scan-source";
 import { MenuReviewRow } from "./menu-review-row";
 import { MenuTxtSource } from "./menu-txt-source";
 import { mergeMenuTxt, type MenuTxtResult } from "../lib/menu-txt";
-import { MAX_MENU_IMAGES, artFor, itemKind, normalize, type Shop, type Variant } from "../lib/model";
+import { MAX_MENU_IMAGES, artFor, itemKind, normalize, sugarSettingsRevision, type Shop, type Variant } from "../lib/model";
 import { mergeDraftRows, parseMenuLines, toppingVariants, type DraftDrink } from "../lib/menu-parser";
 import { columnCrops, fullCrop, linesFromTSV, ocrLanguage, ocrModelOptions, prepareOCRImage, restoreOCRSpaces, type OCRData } from "../lib/menu-ocr";
 
@@ -46,6 +46,7 @@ export default function ImportMenu({ shop, onClose, onSave }: { shop?: Shop; onC
   const [name, setName] = useState(shop?.name || ""), [description, setDescription] = useState(shop?.description || "");
   const [sourceTab, setSourceTab] = useState<"txt" | "image">("txt");
   const [coverImage, setCoverImage] = useState(shop?.coverImage || "");
+  const [sugarAdjustable, setSugarAdjustable] = useState(shop?.sugarAdjustable ?? true);
   const [coverFile, setCoverFile] = useState<{ file: File; url: string; uploaded?: string } | null>(null);
   const coverInput = useRef<HTMLInputElement>(null);
   const [itemFiles, setItemFiles] = useState<Record<string, {file: File; url: string; uploaded?: string}>>({});
@@ -198,14 +199,23 @@ export default function ImportMenu({ shop, onClose, onSave }: { shop?: Shop; onC
         const pending = itemFiles[row.id];
         if (pending) { pending.uploaded ||= await uploadImage(pending.file); itemImages[row.id] = pending.uploaded; }
       }
-      await onSave({ id: shop?.id, name, description, coverImage: savedCover, images: uploaded, toppingMenu: catalog, items: drinkRows.map(r => ({
-        id: r.id, name: r.name, category: r.category, description: r.description, variants: r.variants, toppings: r.toppings, available: r.available, kind: itemKind(r), image: itemImages[r.id] ?? r.image ?? "", art: itemKind(r) === "food" ? "food" : artFor(r.name),
+      await onSave({ id: shop?.id, name, description, sugarAdjustable, expectedSugarSettings: shop ? sugarSettingsRevision(shop) : undefined, coverImage: savedCover, images: uploaded, toppingMenu: catalog, items: drinkRows.map(r => ({
+        id: r.id, name: r.name, category: r.category, description: r.description, variants: r.variants, toppings: r.toppings, available: r.available, kind: itemKind(r), sugarAdjustable: r.sugarAdjustable, image: itemImages[r.id] ?? r.image ?? "", art: itemKind(r) === "food" ? "food" : artFor(r.name),
       })) });
     } catch (e) { setError(e instanceof Error ? e.message : "Không lưu được menu."); }
     finally { setSaving(false); }
   }
   return <Modal title={shop ? "Chỉnh menu · " + shop.name : "Thêm một quán mới"} subtitle="Nhập TXT hoặc quét ảnh. Phân loại đồ uống / đồ ăn, chọn phần và thêm ảnh riêng cho từng món." onClose={() => { if (!saving && !busy) onClose(); }} wide>
     <div className="import-top"><label className="field">Tên quán<input value={name} maxLength={80} disabled={saving} onChange={e => setName(e.target.value)} placeholder="Ví dụ: Mộc Café"/></label><label className="field">Một lời giới thiệu<input value={description} maxLength={200} disabled={saving} onChange={e => setDescription(e.target.value)} placeholder="Cà phê thơm, trà thanh, ngày mới vui."/></label></div>
+    <div className="shop-sugar-settings">
+      <label className="check-row"><input type="checkbox" checked={sugarAdjustable} disabled={busy || saving} onChange={e => {
+        const enabled = e.target.checked;
+        setSugarAdjustable(enabled);
+        setRows(rows => rows.map(row => ({...row, sugarAdjustable: enabled})));
+        setReviewed(false);
+      }}/>Cho chọn lượng đường cho đồ uống của quán</label>
+      <p className="helper">Tắt nếu quán pha sẵn, như sâm hoặc nước đóng chai. Có thể chỉnh riêng từng món trong bảng menu.</p>
+    </div>
     <div className="shop-photo-field">
       <button className="shop-photo-preview" disabled={busy || saving} aria-label="Chọn ảnh đại diện quán" onClick={() => coverInput.current?.click()}>
         {coverFile || coverImage ? <img src={coverFile?.url || "/api/images/" + coverImage} alt="Ảnh đại diện quán"/> : <ImagePlus size={28} strokeWidth={1.2}/>}
@@ -239,7 +249,7 @@ export default function ImportMenu({ shop, onClose, onSave }: { shop?: Shop; onC
         {progress && <p className="scan-progress" role="status">{progress}</p>}
         {!!pendingReview && <p className="review-alert" role="status">{pendingReview} dòng cần kiểm tra riêng trước khi lưu, gồm cả hai bảng.</p>}
         <fieldset className="review-fields" disabled={busy || saving}>
-          {!(tab === "drinks" ? drinks : toppings).length ? <div className="import-empty"><ScanLine size={38} strokeWidth={1}/><h3>{tab === "drinks" ? "Món sẽ xuất hiện ở đây" : "Khu topping của quán"}</h3><p>{tab === "drinks" ? "Nhập file TXT, quét ảnh hoặc thêm món thủ công." : "Nhập phần [TOPPING] trong TXT, quét riêng hoặc thêm tên và giá tại đây."}</p></div> : <div className="review-list">{(tab === "drinks" ? drinks : toppings).map(row => <MenuReviewRow key={row.id} row={row} imagePreview={itemFiles[row.id]?.url} onImage={file => chooseItemImage(row.id, file)} sharedToppings={catalog} onChange={value => patch(row.id, value)} onDelete={() => { setRows(old => old.filter(r => r.id !== row.id)); setReviewed(false); }}/>)}</div>}
+          {!(tab === "drinks" ? drinks : toppings).length ? <div className="import-empty"><ScanLine size={38} strokeWidth={1}/><h3>{tab === "drinks" ? "Món sẽ xuất hiện ở đây" : "Khu topping của quán"}</h3><p>{tab === "drinks" ? "Nhập file TXT, quét ảnh hoặc thêm món thủ công." : "Nhập phần [TOPPING] trong TXT, quét riêng hoặc thêm tên và giá tại đây."}</p></div> : <div className="review-list">{(tab === "drinks" ? drinks : toppings).map(row => <MenuReviewRow key={row.id} row={row} sugarDefault={sugarAdjustable} imagePreview={itemFiles[row.id]?.url} onImage={file => chooseItemImage(row.id, file)} sharedToppings={catalog} onChange={value => patch(row.id, value)} onDelete={() => { setRows(old => old.filter(r => r.id !== row.id)); setReviewed(false); }}/>)}</div>}
           <button className="secondary full" onClick={() => addRow(tab === "toppings")}><Plus size={17}/>{tab === "toppings" ? "Thêm topping" : "Thêm món thủ công"}</button>
           {tab === "toppings" && !!toppings.length && <div className="topping-apply"><h3>Topping này dùng cho món nào?</h3><p>Chọn danh mục rồi bấm áp dụng. Topping của các món trong danh mục đã chọn sẽ được thay bằng bảng này. Sau khi sửa bảng, bấm áp dụng lại để cập nhật.</p>
             <div className="topping-categories">{[...new Set(drinks.filter(r => r.selected).map(r => r.category))].map(category => <label className="check-row" key={category}><input type="checkbox" checked={applyCategories.includes(category)} onChange={e => setApplyCategories(old => e.target.checked ? [...old, category] : old.filter(c => c !== category))}/>{category}</label>)}</div>

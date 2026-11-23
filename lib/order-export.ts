@@ -9,6 +9,7 @@ export type ExportSummary = {
   delivery: string;
   totalLabel: string;
   sections: BillSection[];
+  paymentQr?: { url: string; bankName: string; accountHolder: string; accountNumber: string };
 };
 
 function billRow(item: CartItem, quantity = item.quantity, people: string[] = [], shopName = ""): BillRow {
@@ -52,7 +53,15 @@ export function exportOrderSummary(round: Round, shop: Shop, orders: Order[], pa
   audience: ExportAudience, shops: Shop[] = [shop]): ExportSummary {
   if (audience === "shop") return shopBill(round, shop, orders);
   const current = payment?.roundId === round.id ? payment : undefined;
-  return teamBill(round, shops, orders, current?.recipients, !current?.version);
+  const summary = teamBill(round, shops, orders, current?.recipients, !current?.version);
+  if (current?.version && current.status === "open" && current.qrImage && !round.invitation?.active &&
+    current.recipients.some(recipient => recipient.amount > 0)) {
+    summary.paymentQr = {
+      url: "/api/payment-qr/" + encodeURIComponent(current.qrImage) + "?v=" + current.version,
+      bankName: current.bankName, accountHolder: current.accountHolder, accountNumber: current.accountNumber,
+    };
+  }
+  return summary;
 }
 
 export function billText(summary: ExportSummary): string {

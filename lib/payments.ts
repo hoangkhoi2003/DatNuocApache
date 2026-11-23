@@ -73,6 +73,6 @@ export function paymentText(round: Round, recipients: PaymentRecipient[], option
     total <= subtotal ? "Khuyến mãi: −" + money(subtotal - total) : "Phụ phí: +" + money(total - subtotal),
     (provisional ? "Tổng tạm tính: " : "Tổng cuối cùng: ") + money(total), "Chia khuyến mãi / phụ phí đều theo người nhận.",
     ...(provisional ? ["Bill chưa chốt, số tiền có thể thay đổi. Chưa cần chuyển tiền."] : !collectionOpen ? ["Thanh toán chưa mở. Chờ quản lý thông báo trước khi chuyển tiền."] : []), "",
-    ...recipients.flatMap(r => [r.name + " — " + money(r.amount), "  Tiền món " + money(r.subtotal) + (r.discount ? " · giảm " + money(r.discount) : "") + (r.surcharge ? " · phụ phí " + money(r.surcharge) : ""), ...(collectionOpen && r.amount > 0 && !r.paid ? ["  Nội dung chuyển: " + r.reference] : []), ""]),
+    ...recipients.flatMap(r => [r.name + " — " + money(r.amount), "  Tiền món " + money(r.subtotal) + (r.discount ? " · giảm " + money(r.discount) : "") + (r.surcharge ? " · phụ phí " + money(r.surcharge) : ""), ""]),
   ].join("\n");
 }

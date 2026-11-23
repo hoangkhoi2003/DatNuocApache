@@ -141,7 +141,7 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
     {view==="menu"&&<button className="mobile-cart-bar" onClick={()=>setCartVisible(true)}><span><ShoppingBag size={19}/>{quantityLabel(cart)} {round?.invitation?.active?"được mời":"trong giỏ"}</span><strong>{money(round?.invitation?.active?0:total)}<ChevronRight size={18}/></strong></button>}
     {cartVisible&&<button className="cart-shade" aria-label="Đóng giỏ" onClick={()=>setCartVisible(false)}/>}
     {toast&&<div className="toast" role="status"><Check size={18}/><span>{toast}</span><button aria-label="Đóng thông báo" onClick={()=>setToast("")}><X size={16}/></button></div>}
-    {product&&<ProductModal drink={product.drink} onClose={()=>setProduct(null)} onAdd={addItem}/>}
+    {product&&<ProductModal drink={product.drink} shop={product.shop} onClose={()=>setProduct(null)} onAdd={addItem}/>}
     {importer&&<ImportMenu shop={importer.shop} onClose={()=>setImporter(null)} onSave={async shop=>{await mutate({action:"saveShop",shop},"Menu đã được lưu vào thư viện.");setImporter(null);}}/>}
     {roundShop!==null&&<RoundForm shops={libraryShops} initialShopId={roundShop} activeRoundId={data.activeRoundId} onClose={()=>setRoundShop(null)} onSave={async payload=>{await mutate(payload,"Đã mở đợt đặt mới.");setRoundShop(null);setView("menu");setAdminRound("");setAdminShopId("");}}/>}
     {editingRound&&<RoundForm shops={libraryShops} round={editingRound} orders={data.orders} activeRoundId={data.activeRoundId} onClose={()=>setEditingRound(null)} onSave={async payload=>{await mutate(payload,"Đã cập nhật giờ chốt và quán trong đợt.");setEditingRound(null);}}/>}

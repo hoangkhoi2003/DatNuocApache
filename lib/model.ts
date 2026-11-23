@@ -1,7 +1,7 @@
 export type Variant = { name: string; price: number };
 export type ItemKind = "drink" | "food";
-export type Drink = { id: string; name: string; category: string; description: string; variants: Variant[]; toppings: Variant[]; available: boolean; art: string; kind?: ItemKind; image?: string };
-export type Shop = { id: string; name: string; description: string; items: Drink[]; images: string[]; coverImage?: string; toppingMenu?: Variant[]; sample?: boolean; archived?: boolean; updatedAt: string };
+export type Drink = { id: string; name: string; category: string; description: string; variants: Variant[]; toppings: Variant[]; available: boolean; art: string; kind?: ItemKind; image?: string; sugarAdjustable?: boolean };
+export type Shop = { id: string; name: string; description: string; items: Drink[]; images: string[]; coverImage?: string; toppingMenu?: Variant[]; sample?: boolean; archived?: boolean; updatedAt: string; sugarAdjustable?: boolean };
 export type PaymentSettings = { version: number; status: "draft" | "open" | "paused"; locked: boolean; finalTotal: number; qrImage: string; bankName: string; accountNumber: string; accountHolder: string; note: string };
 export type PaymentRecipient = { id: string; name: string; orderIds: string[]; subtotal: number; discount: number; surcharge: number; amount: number; reference: string; paid: boolean; reportedAt?: string; covered?: number; receivedAmount?: number };
 export type PaymentView = Omit<PaymentSettings, "finalTotal"> & { roundId: string; recipients: PaymentRecipient[]; subtotal?: number; finalTotal?: number; people?: number };
@@ -26,6 +26,12 @@ export function itemKind(item: { kind?: ItemKind; category?: string; name?: stri
   if (foodCategories.some(c => normalize(c) === category) || /^(banh|do an|an vat|snack|food|dessert)(\s|$)/.test(category)) return "food";
   if (drinkCategories.some(c => normalize(c) === category)) return "drink";
   return item.art === "food" || /^(banh|kho ga|kho bo|ca vien|bo vien|xuc xich|khoai tay chien|nem chua|com|bun|mi tron|xoi)(\s|$)/.test(normalize(item.name || "")) ? "food" : "drink";
+}
+export function canAdjustSugar(item: Pick<Drink, "kind" | "name" | "art" | "sugarAdjustable">, shop?: Pick<Shop, "sugarAdjustable">) {
+  return itemKind(item) === "drink" && (item.sugarAdjustable ?? shop?.sugarAdjustable ?? true);
+}
+export function sugarSettingsRevision(shop: Shop) {
+  return JSON.stringify([shop.sugarAdjustable ?? true, shop.items.map(item => [item.id, item.sugarAdjustable ?? null])]);
 }
 export function quantityLabel(items: Pick<CartItem, "quantity" | "kind" | "name" | "art">[]) {
   let drinks = 0, food = 0;

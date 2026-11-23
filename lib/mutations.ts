@@ -1,4 +1,4 @@
-import { MAX_MENU_IMAGES, artFor, iceOptions, isOpen, itemKind, itemShopId, orderRevision, roundEditReason, roundRevision, roundShopIds, sugarOptions, type CartItem, type Drink, type State } from "./model";
+import { MAX_MENU_IMAGES, artFor, canAdjustSugar, sugarSettingsRevision, iceOptions, isOpen, itemKind, itemShopId, orderRevision, roundEditReason, roundRevision, roundShopIds, sugarOptions, type CartItem, type Drink, type State } from "./model";
 import { paymentRecipients } from "./payments";
 export class UserError extends Error { constructor(message: string, public status = 400) { super(message); } }
 function str(value: unknown, max = 100, min = 1): string {
@@ -38,7 +38,7 @@ function roundTimes(payload: Record<string, unknown>, now: number) {
 export function applyMutation(state: State, userId: string, payload: Record<string, unknown>, now = Date.now()): State {
   const admin = !!state.ownerId && state.ownerId === userId;
   const action = payload.action;
-  const ownerActions = ["saveShop", "setMenuImages", "setItemImage", "removeOrderItem", "deleteShop", "createRound", "updateRound", "setStatus", "toggleAvailable", "markPaid", "savePayment", "setPaymentStatus", "markRecipientPaid", "setInvitation"];
+  const ownerActions = ["saveShop", "setSugarOptions", "setMenuImages", "setItemImage", "removeOrderItem", "deleteShop", "createRound", "updateRound", "setStatus", "toggleAvailable", "markPaid", "savePayment", "setPaymentStatus", "markRecipientPaid", "setInvitation"];
   if (ownerActions.includes(String(action)) && !admin) throw new UserError("Chỉ người quản lý được thực hiện thao tác này.", 403);
   if (action === "setInvitation") {
     const round = state.rounds.find(r => r.id === payload.roundId);
@@ -100,9 +100,12 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
     if (!body || !Array.isArray(body.items) || !body.items.length || body.items.length > 300) throw new UserError("Menu cần từ 1 đến 300 món.");
     const old = state.shops.find(s => s.id === body.id);
     if (old?.archived) throw new UserError("Quán đã được xóa khỏi thư viện.");
+    if (old && body.expectedSugarSettings !== undefined && body.expectedSugarSettings !== sugarSettingsRevision(old)) throw new UserError("Lựa chọn lượng đường vừa thay đổi. Đóng và mở lại menu trước khi lưu.", 409);
+    if (body.sugarAdjustable !== undefined && typeof body.sugarAdjustable !== "boolean") throw new UserError("Chọn cài đặt lượng đường hợp lệ.");
     if (!old && state.shops.length >= 50) throw new UserError("Thư viện đã đạt 50 quán.");
     const items: Drink[] = body.items.map((raw: Record<string, unknown>) => {
       const previous = old?.items.find(i => i.id === raw.id);
+      if (raw.sugarAdjustable !== undefined && typeof raw.sugarAdjustable !== "boolean") throw new UserError("Chọn cài đặt lượng đường hợp lệ.");
       if (raw.kind !== undefined && raw.kind !== "drink" && raw.kind !== "food") throw new UserError("Chọn loại món là đồ uống hoặc đồ ăn.");
       const kind = raw.kind === "food" || raw.kind === "drink" ? raw.kind : previous?.kind ?? itemKind({ name: String(raw.name), category: String(raw.category) });
       const image = raw.image === undefined ? (previous?.image || "") : str(raw.image, 100, 0);
@@ -110,15 +113,29 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
       return {
       id: old?.items.some(i => i.id === raw.id) ? String(raw.id) : crypto.randomUUID(), name: str(raw.name, 120), category: str(raw.category, 60),
       description: str(raw.description || "", 300, 0), variants: variants(raw.variants), toppings: variants(raw.toppings || [], true),
-      available: raw.available !== false, kind, image, art: kind === "food" ? "food" : artFor(String(raw.name) + " " + String(raw.category)),
+      available: raw.available !== false, kind, image, sugarAdjustable: raw.sugarAdjustable as boolean | undefined ?? previous?.sugarAdjustable, art: kind === "food" ? "food" : artFor(String(raw.name) + " " + String(raw.category)),
     }; });
     const images = menuImageIds(body.images ?? old?.images ?? []);
     const coverImage = body.coverImage === undefined ? (old?.coverImage || "") : str(body.coverImage, 100, 0);
     if (coverImage && !/^[a-f0-9-]+\.(png|jpg|webp)$/.test(coverImage)) throw new UserError("Ảnh quán không hợp lệ. Hãy tải lại ảnh JPG, PNG hoặc WebP.");
     const toppingMenu = variants(body.toppingMenu ?? old?.toppingMenu ?? [], true);
-    const shop = { id: old?.id || crypto.randomUUID(), name: str(body.name, 80), description: str(body.description || "", 200, 0), items, images, coverImage, toppingMenu, updatedAt: new Date(now).toISOString(), sample: old?.sample || false };
+    const shop = { id: old?.id || crypto.randomUUID(), name: str(body.name, 80), description: str(body.description || "", 200, 0), items, images, coverImage, toppingMenu, sugarAdjustable: body.sugarAdjustable as boolean | undefined ?? old?.sugarAdjustable, updatedAt: new Date(now).toISOString(), sample: old?.sample || false };
     if (old) state.shops[state.shops.indexOf(old)] = shop; else state.shops.push(shop);
 
+  } else if (action === "setSugarOptions") {
+    const shop = state.shops.find(s => s.id === payload.shopId && !s.archived);
+    if (!shop) throw new UserError("Không tìm thấy quán.", 404);
+    if (typeof payload.sugarAdjustable !== "boolean") throw new UserError("Chọn cài đặt lượng đường hợp lệ.");
+    if (payload.expectedSettings !== sugarSettingsRevision(shop)) throw new UserError("Menu vừa thay đổi. Bấm Làm mới rồi thử lại.", 409);
+    if (payload.drinkId !== undefined) {
+      const item = shop.items.find(item => item.id === payload.drinkId && itemKind(item) === "drink");
+      if (!item) throw new UserError("Không tìm thấy đồ uống.", 404);
+      item.sugarAdjustable = payload.sugarAdjustable;
+    } else {
+      shop.sugarAdjustable = payload.sugarAdjustable;
+      for (const item of shop.items) delete item.sugarAdjustable;
+    }
+    shop.updatedAt = new Date(now).toISOString();
   } else if (action === "setItemImage") {
     const shop = state.shops.find(s => s.id === payload.shopId && !s.archived);
     const item = shop?.items.find(i => i.id === payload.drinkId);
@@ -225,7 +242,11 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
       if (!item || !item.available) throw new UserError("Một món trong giỏ đã hết. Vui lòng kiểm tra lại.");
       const variant = item.variants.find(v => v.name === raw.size);
       const kind = itemKind(item);
-      if (!variant || (kind === "drink" && (!sugarOptions.includes(raw.sugar) || !iceOptions.includes(raw.ice)))) throw new UserError("Tùy chọn món đã thay đổi. Hãy chọn lại món.");
+      const adjustable = canAdjustSugar(item, shop);
+      if (!variant || (kind === "drink" && !iceOptions.includes(raw.ice)) || (adjustable && !sugarOptions.includes(raw.sugar))) throw new UserError("Tùy chọn món đã thay đổi. Hãy chọn lại món.");
+      // Accept old default carts, but ask the buyer to review a custom choice
+      // when the shop has stopped offering sugar adjustments.
+      if (kind === "drink" && !adjustable && raw.sugar && raw.sugar !== "Bình thường") throw new UserError(item.name + " có độ ngọt cố định. Xóa món khỏi giỏ và chọn lại nhé.");
       if (!Number.isInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 20) throw new UserError("Số lượng phải từ 1 đến 20 mỗi dòng.");
       if (!Array.isArray(raw.toppings) || raw.toppings.length > 20 || new Set(raw.toppings).size !== raw.toppings.length) throw new UserError("Topping không hợp lệ.");
       const toppings = raw.toppings.map((t: unknown) => {
@@ -233,7 +254,7 @@ export function applyMutation(state: State, userId: string, payload: Record<stri
         if (!v) throw new UserError("Topping đã thay đổi. Hãy chọn lại.");
         return v;
       });
-      return { key: crypto.randomUUID(), drinkId: item.id, shopId: shop.id, shopName: shop.name, name: item.name, size: variant.name, price: variant.price + toppings.reduce((n: number, t: {price: number}) => n + t.price, 0), sugar: kind === "drink" ? raw.sugar : "", ice: kind === "drink" ? raw.ice : "", toppings: toppings.map((t: {name: string}) => t.name).sort(), note: str(raw.note || "", 200, 0), quantity: raw.quantity, art: item.art, kind, image: item.image || "" };
+      return { key: crypto.randomUUID(), drinkId: item.id, shopId: shop.id, shopName: shop.name, name: item.name, size: variant.name, price: variant.price + toppings.reduce((n: number, t: {price: number}) => n + t.price, 0), sugar: adjustable ? raw.sugar : "", ice: kind === "drink" ? raw.ice : "", toppings: toppings.map((t: {name: string}) => t.name).sort(), note: str(raw.note || "", 200, 0), quantity: raw.quantity, art: item.art, kind, image: item.image || "" };
     });
     if (state.orders.length >= 5000) throw new UserError("Đã đạt giới hạn lưu trữ đơn.");
     const order = { id, userId, roundId: round!.id, name: str(payload.name, 60, 2), items, total: items.reduce((n, i) => n + i.price * i.quantity, 0), createdAt: edit?.createdAt || new Date(now).toISOString(), updatedAt: new Date(now).toISOString(), paid: false };

@@ -92,7 +92,7 @@ export function mergeMenuTxt(current: DraftDrink[], incoming: DraftDrink[]) {
   for (const row of incoming) {
     const index = next.findIndex(r => key(r) === key(row));
     if (index < 0) next.push(row);
-    else { const old = next[index]; next[index] = { ...row, id: old.id, kind: old.kind, image: old.image, available: old.available, toppings: old.toppings.map(t => ({ ...t })) }; }
+    else { const old = next[index]; next[index] = { ...row, id: old.id, kind: old.kind, sugarAdjustable: old.sugarAdjustable, image: old.image, available: old.available, toppings: old.toppings.map(t => ({ ...t })) }; }
   }
   return next;
 }

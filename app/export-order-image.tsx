@@ -15,6 +15,7 @@ type Props = {
 export function ExportOrderImage({ round, shop, shops, orders, payment, initialAudience = "shop", onClose }: Props) {
   const [audience, setAudience] = useState(initialAudience);
   const [shopId, setShopId] = useState(shop.id);
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ summary: ExportSummary; url?: string; error?: string }>();
   const availableShops = useMemo(() => shops || [shop], [shops, shop]);
   const selectedShop = availableShops.find(s => s.id === shopId) || shop;
@@ -26,12 +27,20 @@ export function ExportOrderImage({ round, shop, shops, orders, payment, initialA
     const controller = new AbortController();
     const canvas = document.createElement("canvas");
     let url = "";
+    let qrBitmap: ImageBitmap | undefined;
     async function render() {
       try {
         if (!summary.sections.some(section => section.rows.length)) throw new Error("Chưa có món để xuất ảnh.");
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Thiết bị chưa hỗ trợ tạo ảnh.");
-        const image = layoutOrderImage(summary, ctx);
+        if (summary.paymentQr) {
+          const response = await fetch(summary.paymentQr.url, {signal:controller.signal, credentials:"same-origin", cache:"no-store"});
+          if (!response.ok) throw new Error("Không tải được QR. Kiểm tra đăng nhập và ảnh QR đã lưu rồi thử lại.");
+          try { qrBitmap = await createImageBitmap(await response.blob()); }
+          catch { throw new Error("Ảnh QR không đọc được. Tải lại ảnh QR trong Bill & thanh toán."); }
+          controller.signal.throwIfAborted();
+        }
+        const image = layoutOrderImage(summary, ctx, qrBitmap ? {source:qrBitmap, width:qrBitmap.width, height:qrBitmap.height} : undefined);
         const blob = await renderBillPng(canvas, image, controller.signal);
         if (!controller.signal.aborted) {
           url = URL.createObjectURL(blob);
@@ -40,6 +49,7 @@ export function ExportOrderImage({ round, shop, shops, orders, payment, initialA
       } catch (error) {
         if (!controller.signal.aborted) setResult({ summary, error: error instanceof Error ? error.message : "Chưa tạo được ảnh." });
       } finally {
+        qrBitmap?.close();
         canvas.width = 0; canvas.height = 0;
       }
     }
@@ -48,7 +58,7 @@ export function ExportOrderImage({ round, shop, shops, orders, payment, initialA
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [summary]);
+  }, [summary, attempt]);
 
   const fileDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(round.delivery));
   const shopExport = audience === "shop";
@@ -64,7 +74,10 @@ export function ExportOrderImage({ round, shop, shops, orders, payment, initialA
           {availableShops.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </label>}
-      {current?.error ? <p className="login-error" role="alert">{current.error}</p> :
+      {!shopExport && !summary.paymentQr && summary.sections.some(section => (section.total || 0) > 0) &&
+        <p className="helper">Lưu ảnh QR và mở thanh toán trong mục Bill & thanh toán để kèm QR vào ảnh bill.</p>}
+      {current?.error ? <div><p className="login-error" role="alert">{current.error}</p>
+        <button className="secondary" onClick={() => {setResult(undefined);setAttempt(value => value + 1);}}>Thử tạo ảnh lại</button></div> :
         <div className="order-image-preview long-image" aria-busy={!current}>
           {current?.url ? <img src={current.url} alt={shopExport ? "Đơn APACHE 2 gửi " + selectedShop.name : "Bill món và tổng tiền từng người"}/> :
             <div className="image-loading" role="status"><LoaderCircle className="spin" size={25}/>Đang tạo ảnh…</div>}

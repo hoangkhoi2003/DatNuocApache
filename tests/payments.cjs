@@ -119,7 +119,7 @@ test('unsettled copy is provisional and never asks for a transfer',()=>{
 test('public copy uses payment state and suppresses transfer references while paused',()=>{
   const s=open(fixture());let view=publicState(s,viewer('admin')),p=view.payments[0];
   let text=paymentText(view.rounds[0],p.recipients,{provisional:!p.version,collectionOpen:p.status==='open'});
-  assert.match(text,/Tổng cuối cùng: 90.000đ/);assert.match(text,/Nội dung chuyển:/);
+  assert.match(text,/Tổng cuối cùng: 90.000đ/);assert.doesNotMatch(text,/Nội dung chuyển:/);
   mutate(s,'setPaymentStatus',{status:'paused'});view=publicState(s,viewer('admin'));p=view.payments[0];
   text=paymentText(view.rounds[0],p.recipients,{provisional:!p.version,collectionOpen:p.status==='open'});
   assert.match(text,/Tổng cuối cùng: 90.000đ/);assert.match(text,/Thanh toán chưa mở/);assert.doesNotMatch(text,/Nội dung chuyển:/);

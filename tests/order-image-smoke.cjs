@@ -48,4 +48,29 @@ async function verify(audience, long) {
   } else fs.writeFileSync(out+'/'+audience+'.png',png);
   console.log(audience+' '+image.width+' × '+image.height+' PNG verified');
 }
-(async()=>{await verify('shop',false);await verify('team',false);await verify('team',true)})().catch(error=>{console.error(error);process.exitCode=1;});
+async function verifyQr(path) {
+  const qr = await loadImage(path);
+  const payment = {...view.payments[0], status:"open", qrImage:"aaaa-bbbb.png", bankName:"QR THỬ NGHIỆM", accountHolder:"KHÔNG CHUYỂN TIỀN"};
+  for (const long of [false,true]) {
+    const canvas = createCanvas(1,1);
+    const summary = exportOrderSummary(view.rounds[0],shop,view.orders,payment,"team");
+    if(long) summary.sections = Array.from({length:30},()=>summary.sections).flat();
+    assert.throws(()=>layoutOrderImage(summary,canvas.getContext("2d")),/QR/);
+    const layout = layoutOrderImage(summary,canvas.getContext("2d"),{source:qr,width:qr.width,height:qr.height});
+    const png = Buffer.from(await (await renderBillPng(canvas,layout,new AbortController().signal)).arrayBuffer());
+    const decoded = await loadImage(png), box = layout.qr;
+    assert.ok(box.y + box.height < layout.height);
+    const crop = createCanvas(box.width,box.height);
+    crop.getContext("2d").drawImage(decoded,box.x,box.y,box.width,box.height,0,0,box.width,box.height);
+    fs.writeFileSync(out+"/qr-crop-"+long+".png",crop.toBuffer("image/png"));
+    fs.writeFileSync(out+"/qr-team-"+long+".png",png);
+    const reference = createCanvas(box.width,box.height), ctx = reference.getContext("2d");
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(qr,0,0,box.width,box.height);
+    assert.deepEqual(crop.getContext("2d").getImageData(0,0,box.width,box.height).data,ctx.getImageData(0,0,box.width,box.height).data);
+    console.log("QR pixels verified at height "+layout.height);
+  }
+}
+(async()=>{
+  await verify('shop',false);await verify('team',false);await verify('team',true);
+  if(process.argv[2]) await verifyQr(process.argv[2]);
+})().catch(error=>{console.error(error);process.exitCode=1;});
