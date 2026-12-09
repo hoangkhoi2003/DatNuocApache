@@ -1,0 +1,1707 @@
+/* ==========================================================================
+   trạm nước Vê Rờ — Cohesive Sunlit Snow-Ivory Noël Ordering Theme
+   Harmonizes <Club /> with the redesigned bright luxury homepage.
+   Menus, orders, pricing, and exported bills stay 100% data-driven.
+   ========================================================================== */
+
+.festive-theme {
+  --paper: #faf6ee;
+  --surface: #fffdf9;
+  --ink: #173429;
+  --muted: #5d6e63;
+  --olive: #1b4333;
+  --olive-dark: #112d22;
+  --gold: #ad843d;
+  --line: rgba(173, 132, 61, 0.2);
+  --tint: #f3ece0;
+  --berry: #942537;
+  --berry-dark: #761929;
+  --champagne: #e8cfa0;
+  --display: 'Playfair Display', 'Lora', Georgia, serif;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+}
+
+.festive-theme ::selection {
+  background: rgba(232, 207, 160, 0.55);
+  color: #173429;
+}
+
+/* Prevent jarring browser outline when focus shifts programmatically to h1 after welcome transition */
+.festive-theme .page h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.festive-theme .app-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Shared Seasonal Atmosphere ---------- */
+
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.christmas-snow i {
+  position: absolute;
+  top: -12px;
+  left: var(--snow-x);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  background: #ffffff;
+  border-radius: 50%;
+  opacity: 0.65;
+  box-shadow: 0 0 4px rgba(173, 132, 61, 0.28);
+  animation: christmas-snowfall var(--snow-time) var(--snow-delay) linear infinite;
+}
+
+@keyframes christmas-snowfall {
+  from {
+    transform: translate3d(0, -2vh, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), 104vh, 0);
+  }
+}
+
+.holiday-garland {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 115px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.holiday-garland > .pine-sprig {
+  position: absolute;
+  width: 285px;
+  left: -65px;
+  top: -42px;
+  transform: rotate(-12deg);
+}
+
+.holiday-garland > .pine-sprig:nth-child(2) {
+  left: auto;
+  right: -65px;
+  transform: scaleX(-1) rotate(-12deg);
+}
+
+.fairy-wire {
+  position: absolute;
+  width: 100%;
+  height: 42px;
+  top: 0;
+  color: rgba(173, 132, 61, 0.4);
+}
+
+.fairy-light {
+  fill: #f0cc80;
+  filter: drop-shadow(0 0 4px rgba(215, 167, 79, 0.6));
+  animation: christmas-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes christmas-glow {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.festive-motion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: inherit;
+}
+
+/* Slim couture holiday top ribbon */
+.christmas-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 7px 20px;
+  background: #173429;
+  color: #f3e2be;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid rgba(232, 207, 160, 0.24);
+}
+
+.christmas-ribbon svg {
+  color: #e4c27d;
+  opacity: 0.9;
+}
+
+.holiday-ornament {
+  width: 96px;
+  display: block;
+  filter: drop-shadow(0 7px 12px rgba(23, 52, 41, 0.16));
+  transform-origin: 50% 0;
+  animation: christmas-sway 7s ease-in-out infinite alternate;
+}
+
+@keyframes christmas-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---------- Sticky Header & Brand ---------- */
+
+.festive-theme .brand {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.festive-theme .brand-icon {
+  color: var(--berry);
+}
+
+.festive-theme .brand-sub {
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.festive-theme .site-header {
+  height: 78px;
+  background: rgba(250, 246, 238, 0.88);
+  border-bottom: 1px solid rgba(173, 132, 61, 0.22);
+  box-shadow: 0 6px 24px rgba(23, 52, 41, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.festive-theme .site-header nav {
+  position: relative;
+  gap: 8px;
+}
+
+.festive-theme .nav-glider {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 999px;
+  background: rgba(148, 37, 55, 0.1);
+  border: 1px solid rgba(148, 37, 55, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.festive-theme .nav-glider.is-ready {
+  opacity: 1;
+}
+
+.festive-theme .site-header nav > button {
+  position: relative;
+  z-index: 1;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5b6d62;
+  transition: background-color 0.22s ease, color 0.28s ease, transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.festive-theme .site-header nav > button:hover:not(.nav-active) {
+  background: rgba(173, 132, 61, 0.08);
+  color: var(--ink);
+}
+
+.festive-theme .site-header nav > button:active {
+  transform: scale(0.96);
+}
+
+.festive-theme .site-header nav > button.nav-active {
+  background: transparent;
+  color: var(--berry);
+  font-weight: 600;
+}
+
+.festive-theme .site-header nav > button.nav-active::after {
+  display: none;
+}
+
+.festive-theme .nav-count {
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--berry);
+  color: #fffaf0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.festive-theme .morning-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.85);
+  border: 1px solid rgba(173, 132, 61, 0.26);
+  color: var(--berry);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.festive-theme .morning-note svg {
+  color: var(--berry);
+}
+
+/* ---------- Page Container & Couture Christmas Hero Banner ---------- */
+
+.festive-theme .page {
+  position: relative;
+  padding-top: 24px;
+}
+
+.festive-theme .page > :is(.christmas-intro, .inner-page, .payment-notice, .invitation-banner),
+.festive-theme .page > .order-layout > .menu-area {
+  animation: page-view-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes page-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.festive-theme .eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.festive-theme .christmas-intro {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 24px;
+  padding: 30px 36px;
+  min-height: 152px;
+  border-radius: 20px;
+  background: linear-gradient(112deg, #fffdf9 0%, #f8f0e2 56%, #f2e7d3 100%);
+  border: 1px solid rgba(173, 132, 61, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 32px rgba(23, 52, 41, 0.05);
+}
+
+.festive-theme .christmas-intro::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 13px;
+  border: 1px solid rgba(173, 132, 61, 0.16);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.festive-theme .christmas-intro-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 560px;
+}
+
+.festive-theme .christmas-intro .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+.festive-theme .christmas-intro .eyebrow svg {
+  color: var(--berry);
+}
+
+.festive-theme .christmas-intro h1 {
+  font-family: var(--display);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 10px 0 8px;
+}
+
+.festive-theme .christmas-intro h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--berry);
+}
+
+.festive-theme .christmas-intro p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding-bottom: 0;
+  text-wrap: balance;
+}
+
+.festive-theme .christmas-intro-photo {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 48%;
+  object-fit: cover;
+  object-position: 76% 52%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 26%, #000 58%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 26%, #000 58%);
+}
+
+.festive-theme .page-heading h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .page-heading h1 em {
+  font-style: italic;
+  color: var(--berry);
+}
+
+.festive-theme .page-heading p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Order Layout, Round Card & Filter Controls ---------- */
+
+.festive-theme .order-layout {
+  grid-template-columns: minmax(0, 1fr) 338px;
+  gap: 28px;
+}
+
+.festive-theme .round-card {
+  padding: 20px 22px;
+  gap: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  box-shadow: 0 6px 22px rgba(23, 52, 41, 0.045);
+}
+
+.festive-theme .shop-mark,
+.festive-theme .bag-circle {
+  background: #f5ede0;
+  color: var(--berry);
+  border: 1px solid rgba(173, 132, 61, 0.2);
+}
+
+.festive-theme .shop-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.festive-theme .shop-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.festive-theme .round-info h3 {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .round-info p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.festive-theme .sample-tag {
+  font-size: 10px;
+  font-weight: 500;
+  color: #8c6b32;
+  background: #fbf4e6;
+  border: 1px solid rgba(173, 132, 61, 0.3);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.festive-theme .round-time {
+  gap: 8px;
+}
+
+.festive-theme .round-time small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.festive-theme .status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e5f0e8;
+  color: #1c5439;
+}
+
+.festive-theme .status-pill i {
+  width: 6px;
+  height: 6px;
+  background: #22734b;
+}
+
+.festive-theme .status-pill.closed {
+  background: #f5ece0;
+  color: #8b5b2b;
+  border: 1px solid rgba(173, 132, 61, 0.26);
+}
+
+.festive-theme .status-pill.closed i {
+  background: #b57d3d;
+}
+
+/* Search & category pills */
+.festive-theme .menu-tools {
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+
+.festive-theme .search-box {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.24);
+  color: #7c877c;
+  box-shadow: 0 2px 10px rgba(23, 52, 41, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.festive-theme .search-box:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(173, 132, 61, 0.14);
+}
+
+.festive-theme .search-box input {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.festive-theme .search-box input::placeholder {
+  color: #8c968d;
+}
+
+.festive-theme .outline-button {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(173, 132, 61, 0.26);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.festive-theme .outline-button:hover {
+  background: #f6efe2;
+  border-color: var(--gold);
+}
+
+.festive-theme .menu-kind-tabs {
+  background: #f2ebe0;
+  border: 1px solid rgba(173, 132, 61, 0.16);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.festive-theme .menu-kind-tabs button {
+  border-radius: 999px;
+  color: #54665b;
+  font-weight: 500;
+}
+
+.festive-theme .menu-kind-tabs button.active {
+  background: var(--ink);
+  color: #faf6ee;
+}
+
+.festive-theme .category-tabs {
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.festive-theme .category-tabs button {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #f3ece0;
+  border: 1px solid rgba(173, 132, 61, 0.16);
+  color: #355043;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.26s ease,
+    transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.festive-theme .category-tabs button:active {
+  transform: scale(0.95);
+}
+
+.festive-theme .category-tabs button:hover:not(.active) {
+  background: #ece3d2;
+  border-color: rgba(173, 132, 61, 0.36);
+  color: var(--ink);
+}
+
+.festive-theme .category-tabs button.active {
+  background: linear-gradient(180deg, #9f293c 0%, #831d2f 100%);
+  border-color: transparent;
+  color: #fffaf0;
+  box-shadow: 0 5px 14px rgba(148, 37, 55, 0.22);
+}
+
+.festive-theme .menu-count {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 16px 0 14px;
+}
+
+.festive-theme .menu-count > span:last-child {
+  font-size: 11px;
+  color: #7c8980;
+}
+
+/* Multi-shop selector harmonization */
+.festive-theme .shop-tabs button {
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  border-radius: 14px;
+}
+
+.festive-theme .shop-tabs button[aria-pressed="true"] {
+  background: #f7efe0;
+  border-color: var(--gold);
+}
+
+/* ---------- Editorial Product Grid & Cards ---------- */
+
+.festive-theme .product-grid {
+  gap: 18px;
+}
+
+.festive-theme .product-card {
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(23, 52, 41, 0.035);
+  display: flex;
+  flex-direction: column;
+  animation: card-stagger-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-i, 0) * 32ms) both;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+@keyframes card-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.festive-theme .product-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(173, 132, 61, 0.42);
+  box-shadow: 0 16px 34px rgba(23, 52, 41, 0.08);
+}
+
+.festive-theme .product-image-button {
+  height: 176px;
+  background: #f5eee2;
+}
+
+/* Warm snow-ivory / champagne studio art backdrops matching the homepage */
+.festive-theme .drink-art {
+  background: radial-gradient(ellipse at 25% 15%, #fffef9, transparent 68%), #f3eadc;
+}
+
+.festive-theme .drink-art.matcha {
+  background: radial-gradient(ellipse at 25% 15%, #f8fbf2, transparent 68%), #e6eee3;
+}
+
+.festive-theme .drink-art.milk {
+  background: radial-gradient(ellipse at 25% 15%, #fff8f4, transparent 68%), #f3e6e2;
+}
+
+.festive-theme .drink-art.tea,
+.festive-theme .drink-art.juice {
+  background: radial-gradient(ellipse at 25% 15%, #fffcf2, transparent 68%), #f6ebda;
+}
+
+.festive-theme .product-label {
+  top: 11px;
+  left: 11px;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(173, 132, 61, 0.32);
+  color: var(--berry);
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(23, 52, 41, 0.08);
+}
+
+.festive-theme .art-caption {
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  color: rgba(120, 102, 72, 0.55);
+  bottom: 8px;
+  right: 10px;
+}
+
+.festive-theme .product-body {
+  padding: 16px 17px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.festive-theme .product-category {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.festive-theme .product-body h3 {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 6px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.festive-theme .product-body > p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 7px 0 16px;
+  min-height: 36px;
+}
+
+.festive-theme .product-price {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(173, 132, 61, 0.12);
+}
+
+.festive-theme .product-price small {
+  font-size: 11px;
+  color: #7c8980;
+}
+
+.festive-theme .product-price strong {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.festive-theme .add-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #fbf0f2;
+  border: 1px solid rgba(148, 37, 55, 0.25);
+  color: var(--berry);
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.festive-theme .add-button:hover:not(:disabled) {
+  background: var(--berry);
+  border-color: var(--berry);
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 6px 14px rgba(148, 37, 55, 0.25);
+}
+
+.festive-theme .add-button:disabled {
+  background: #f3efe7;
+  border-color: rgba(173, 132, 61, 0.16);
+  color: #9e9a90;
+  opacity: 0.72;
+}
+
+.festive-theme .sample-disclaimer {
+  font-size: 11.5px;
+  color: #778279;
+  margin-top: 22px;
+}
+
+/* ---------- Buttons ---------- */
+
+.festive-theme .primary {
+  background: linear-gradient(180deg, #9f293c 0%, #831d2f 100%);
+  border: 1px solid rgba(118, 25, 41, 0.15);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fffaf0;
+  box-shadow: 0 6px 18px rgba(148, 37, 55, 0.2);
+  transition: transform 0.22s ease, box-shadow 0.25s ease, filter 0.22s ease;
+}
+
+.festive-theme .primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #aa2d41 0%, #8c2033 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(148, 37, 55, 0.26);
+}
+
+.festive-theme .primary:disabled {
+  background: #e6dfd2;
+  border-color: rgba(173, 132, 61, 0.2);
+  color: #797267;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.festive-theme .secondary {
+  border: 1px solid rgba(173, 132, 61, 0.28);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--surface);
+  color: var(--ink);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.festive-theme .secondary:hover:not(:disabled) {
+  background: #f5ede0;
+  border-color: var(--gold);
+}
+
+/* ---------- Cart Sidebar & Mobile Sheet ---------- */
+
+.festive-theme .cart-sidebar {
+  top: 98px;
+}
+
+.festive-theme .cart-card {
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.24);
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(23, 52, 41, 0.055);
+}
+
+.festive-theme .cart-heading {
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #fdf9f1 0%, #f7efe1 100%);
+  border-bottom: 1px solid rgba(173, 132, 61, 0.16);
+}
+
+.festive-theme .cart-heading h3 {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.festive-theme .cart-heading p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.festive-theme .cart-card .empty {
+  padding: 32px 24px 26px;
+  min-height: 190px;
+}
+
+.festive-theme .empty-icon {
+  background: #f5ede0;
+  color: var(--gold);
+}
+
+.festive-theme .cart-card .empty h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.festive-theme .cart-card .empty p {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 240px;
+}
+
+.festive-theme .cart-checkout {
+  padding: 18px 20px 20px;
+  border-top: 1px dashed rgba(173, 132, 61, 0.26);
+}
+
+.festive-theme .cart-checkout .field {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.festive-theme .cart-checkout .field input {
+  height: 44px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.festive-theme .cart-total {
+  margin: 18px 0 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.festive-theme .cart-total strong {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--berry);
+  font-variant-numeric: tabular-nums;
+}
+
+.festive-theme .cart-checkout .helper {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.festive-theme .cart-footnote {
+  font-size: 11px;
+  color: #748178;
+  margin-top: 13px;
+}
+
+.festive-theme .team-note {
+  padding: 18px 18px;
+  border-radius: 14px;
+  background: #f5eee1;
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  margin-top: 14px;
+}
+
+.festive-theme .team-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--berry);
+  background: #fffdf9;
+  border: 1px solid rgba(173, 132, 61, 0.2);
+}
+
+.festive-theme .team-note strong {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .team-note p {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.festive-theme .little-note {
+  color: #8f6e39;
+  margin-top: 18px;
+}
+
+.festive-theme .little-note > p {
+  font-family: var(--display);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.festive-theme .mobile-cart-bar {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9f293c 0%, #831d2f 100%);
+  border: 1px solid rgba(255, 244, 224, 0.26);
+  box-shadow: 0 12px 30px rgba(118, 25, 41, 0.32);
+  padding: 14px 20px;
+}
+
+/* ---------- Shops Library & Orders Empty/Cards ---------- */
+
+.festive-theme .info-banner {
+  background: #f7efe0;
+  border: 1px solid rgba(173, 132, 61, 0.28);
+  border-radius: 12px;
+  color: #6b5228;
+  font-size: 12.5px;
+  padding: 14px 18px;
+}
+
+.festive-theme .shop-card,
+.festive-theme .my-order,
+.festive-theme .stats-grid > div {
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(23, 52, 41, 0.04);
+}
+
+.festive-theme .shop-cover {
+  position: relative;
+  width: 100%;
+  height: 184px;
+  aspect-ratio: auto;
+  background: radial-gradient(ellipse at 30% 20%, #fffef8, transparent 70%), #e8efe7;
+}
+
+.festive-theme .shop-cover::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  pointer-events: none;
+}
+
+.festive-theme .shop-cover.cover-1 {
+  background: radial-gradient(ellipse at 30% 20%, #fffaf7, transparent 70%), #f3e4e4;
+}
+
+.festive-theme .shop-cover.cover-2 {
+  background: radial-gradient(ellipse at 30% 20%, #fffdf5, transparent 70%), #f3ead9;
+}
+
+.festive-theme .shop-cover-monogram {
+  font-family: var(--display);
+  font-size: 42px;
+  color: var(--ink);
+}
+
+.festive-theme .shop-current {
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(173, 132, 61, 0.28);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 5px 11px;
+  z-index: 1;
+}
+
+.festive-theme .shop-card h2 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .shop-card-body > p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.festive-theme .shop-meta {
+  font-size: 11.5px;
+  color: #6b7d72;
+}
+
+.festive-theme .new-shop-card {
+  background: #f5eee1;
+  border: 1px dashed rgba(173, 132, 61, 0.42);
+  border-radius: 16px;
+  color: #7c6030;
+}
+
+.festive-theme .inner-page > .empty {
+  max-width: 500px;
+  margin: 20px auto 32px;
+  padding: 48px 28px;
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(23, 52, 41, 0.045);
+}
+
+.festive-theme .inner-page > .empty h3 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .inner-page > .empty p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* ---------- Modals, Inputs & Admin Harmonization ---------- */
+
+/* ---------- Interactive Polish: Cart Items, Sheet Slide-up, Modals & Toast ---------- */
+
+.festive-theme .primary:active:not(:disabled),
+.festive-theme .secondary:active:not(:disabled),
+.festive-theme .outline-button:active:not(:disabled),
+.festive-theme .icon-button:active:not(:disabled),
+.festive-theme .add-button:active:not(:disabled),
+.festive-theme .mobile-cart-bar:active {
+  transform: scale(0.96);
+}
+
+.festive-theme .cart-item {
+  animation: cart-item-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cart-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.festive-theme .cart-shade {
+  z-index: 40;
+  background: rgba(16, 36, 28, 0.44);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: shade-fade-in 0.24s ease backwards;
+}
+
+@keyframes shade-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.festive-theme .modal {
+  background: var(--surface);
+  border: 1px solid rgba(173, 132, 61, 0.28);
+  border-radius: 20px;
+  box-shadow: 0 28px 90px rgba(17, 36, 28, 0.28);
+  animation: modal-spring-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modal-spring-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.festive-theme .modal::backdrop {
+  background: rgba(16, 36, 28, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: shade-fade-in 0.24s ease both;
+}
+
+.festive-theme .choice,
+.festive-theme .chip {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.festive-theme .choice:active,
+.festive-theme .chip:active {
+  transform: scale(0.96);
+}
+
+.festive-theme .toast {
+  background: #173429;
+  color: #faf6ee;
+  border: 1px solid rgba(232, 207, 160, 0.3);
+  border-radius: 999px;
+  padding: 13px 20px;
+  box-shadow: 0 14px 36px rgba(16, 36, 28, 0.28);
+  animation: toast-rise 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.festive-theme .toast > svg {
+  color: #e8cfa0;
+}
+
+@keyframes toast-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.festive-theme .shop-card,
+.festive-theme .my-order {
+  animation: card-stagger-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.festive-theme .modal-head {
+  border-top: 0;
+  border-bottom: 1px solid rgba(173, 132, 61, 0.18);
+  background: linear-gradient(180deg, #fdf9f1 0%, #f8f0e2 100%);
+}
+
+.festive-theme .modal-head h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.festive-theme .modal-head p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.festive-theme .modal-foot {
+  background: #faf5eb;
+  border-top-color: rgba(173, 132, 61, 0.18);
+}
+
+.festive-theme .choice {
+  border-radius: 10px;
+  border-color: rgba(173, 132, 61, 0.24);
+  background: var(--surface);
+}
+
+.festive-theme .chip {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11.5px;
+  border-color: rgba(173, 132, 61, 0.24);
+  color: #4b5e53;
+}
+
+.festive-theme .choice.selected,
+.festive-theme .chip.active {
+  background: #faf0f1;
+  border-color: var(--berry);
+  color: var(--berry);
+  font-weight: 500;
+}
+
+.festive-theme .field input,
+.festive-theme .field select,
+.festive-theme .field textarea {
+  border-color: rgba(173, 132, 61, 0.26);
+  background-color: #ffffff;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.festive-theme .field input:focus,
+.festive-theme .field select:focus,
+.festive-theme .field textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(173, 132, 61, 0.14);
+}
+
+.festive-theme .admin-round,
+.festive-theme .export-bar {
+  background: #f5eee1;
+  border-color: rgba(173, 132, 61, 0.24);
+  border-radius: 14px;
+}
+
+.festive-theme .admin-view-switch {
+  background: #f3ece0;
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.festive-theme .admin-view-switch button[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--berry);
+  border-color: rgba(148, 37, 55, 0.22);
+}
+
+.festive-theme .stats-grid > div:nth-child(3) {
+  border-top: 3px solid var(--berry);
+}
+
+.festive-theme .order-desk,
+.festive-theme .payment-admin,
+.festive-theme .guest-payment,
+.festive-theme .admin-menu-panel {
+  border-color: rgba(173, 132, 61, 0.22);
+  background: var(--surface);
+}
+
+.festive-theme .invitation-banner {
+  background: linear-gradient(110deg, #faf4e6, #f5e9d3);
+  border-color: rgba(173, 132, 61, 0.34);
+}
+
+.festive-theme .gift-letter-trigger {
+  background: var(--berry);
+  color: #ffffff;
+}
+
+/* ---------- Refined Editorial Footer ---------- */
+
+.festive-theme .site-footer {
+  border-top: 1px solid rgba(173, 132, 61, 0.22);
+  margin-top: 56px;
+  padding: 28px 0 36px;
+  color: var(--muted);
+}
+
+.festive-theme .site-footer .brand {
+  transform: none;
+  width: auto;
+  opacity: 0.92;
+  font-size: 19px;
+  gap: 9px;
+}
+
+.festive-theme .site-footer .brand-icon {
+  transform: scale(0.8);
+  width: 34px;
+  height: 36px;
+}
+
+.festive-theme .site-footer .brand-sub {
+  font-size: 7px;
+  margin-top: 3px;
+}
+
+.festive-theme .site-footer > p {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: #6b7970;
+}
+
+.festive-theme .footer-meta {
+  gap: 8px;
+}
+
+.festive-theme .footer-note {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--berry);
+}
+
+.festive-theme .footer-meta .festive-motion {
+  border: 1px solid rgba(173, 132, 61, 0.24);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.festive-theme .footer-meta .festive-motion:hover {
+  background: #f5ede0;
+}
+
+.festive-theme .footer-admin a,
+.festive-theme .footer-admin button {
+  min-height: 34px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.festive-theme .footer-admin a:hover,
+.festive-theme .footer-admin button:hover {
+  color: var(--berry);
+}
+
+/* ---------- Admin Login ---------- */
+
+.festive-theme .admin-login {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 0, #f5ecd9, #faf6ee 72%);
+}
+
+.festive-theme .login-brand {
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+}
+
+.festive-theme .login-brand .brand-icon {
+  color: var(--berry);
+}
+
+.festive-theme .login-brand .brand-sub {
+  color: var(--gold);
+}
+
+.festive-theme .login-card {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border-color: rgba(173, 132, 61, 0.28);
+  box-shadow: 0 24px 70px rgba(23, 52, 41, 0.08);
+}
+
+.festive-theme .login-card::before {
+  content: "";
+  position: absolute;
+  height: 3px;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--berry), var(--gold), var(--ink));
+}
+
+.festive-theme .login-symbol,
+.festive-theme .login-card h1 em {
+  color: var(--berry);
+}
+
+.festive-theme .login-card .festive-motion {
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.festive-paused :is(.christmas-snow i, .fairy-light, .holiday-ornament, .welcome-object-shadows i) {
+  animation-play-state: paused;
+}
+
+/* ---------- Responsive Polish ---------- */
+
+@media (max-width: 1150px) {
+  .festive-theme .order-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+  }
+
+  .festive-theme .christmas-intro-photo {
+    width: 44%;
+  }
+}
+
+@media (max-width: 960px) {
+  .festive-theme .morning-note {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .christmas-snow i:nth-child(n + 13) {
+    display: none;
+  }
+
+  .christmas-ribbon {
+    font-size: 10.5px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  .festive-theme .site-header {
+    height: auto;
+  }
+
+  .festive-theme .site-header .header-inner {
+    padding: 12px 18px 8px;
+  }
+
+  .festive-theme .site-header nav {
+    height: auto;
+    padding: 6px 0 6px;
+    gap: 6px;
+  }
+
+  .festive-theme .nav-glider {
+    height: 36px;
+    margin-top: -18px;
+  }
+
+  .festive-theme .site-header nav > button {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .festive-theme .page {
+    padding: 16px 16px 90px;
+  }
+
+  .festive-theme .christmas-intro {
+    padding: 22px 20px;
+    min-height: 126px;
+    border-radius: 16px;
+    margin: 0 0 18px;
+  }
+
+  .festive-theme .christmas-intro-copy {
+    max-width: 68%;
+  }
+
+  .festive-theme .christmas-intro h1 {
+    font-size: 27px;
+    margin: 8px 0 6px;
+  }
+
+  .festive-theme .christmas-intro .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .festive-theme .christmas-intro p {
+    font-size: 11.5px;
+    max-width: 24ch;
+  }
+
+  .festive-theme .christmas-intro-photo {
+    width: 46%;
+    object-position: 80% 48%;
+    opacity: 0.85;
+  }
+
+  .festive-theme .round-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .festive-theme .round-info h3 {
+    font-size: 17px;
+  }
+
+  .festive-theme .search-box,
+  .festive-theme .outline-button {
+    height: 44px;
+  }
+
+  .festive-theme .category-tabs {
+    margin-right: -16px;
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  }
+
+  .festive-theme .category-tabs button {
+    padding: 9px 14px;
+    font-size: 11.5px;
+  }
+
+  .festive-theme .menu-count {
+    font-size: 11px;
+    margin: 14px 0 12px;
+  }
+
+  .festive-theme .product-grid {
+    gap: 12px;
+  }
+
+  .festive-theme .product-image-button {
+    height: 148px;
+  }
+
+  .festive-theme .product-body {
+    padding: 13px 12px 12px;
+  }
+
+  .festive-theme .product-body h3 {
+    font-size: 13.5px;
+  }
+
+  .festive-theme .product-body > p {
+    font-size: 10.5px;
+    min-height: 32px;
+    margin: 5px 0 10px;
+  }
+
+  .festive-theme .product-price strong {
+    font-size: 14.5px;
+  }
+
+  .festive-theme .add-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .festive-theme .product-label {
+    font-size: 8.5px;
+    padding: 4px 8px;
+    top: 8px;
+    left: 8px;
+  }
+
+  .festive-theme .cart-sidebar.mobile-open {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 42;
+    border-radius: 24px 24px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -16px 48px rgba(17, 36, 28, 0.24);
+    animation: cart-sheet-up 0.36s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  @keyframes cart-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .festive-theme .modal {
+    animation: modal-mobile-up 0.36s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  @keyframes modal-mobile-up {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .festive-theme .cart-sidebar.mobile-open::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(173, 132, 61, 0.34);
+    margin: 10px auto 2px;
+  }
+
+  .festive-theme .cart-sidebar.mobile-open .cart-heading {
+    background: transparent;
+    padding: 12px 20px 16px;
+  }
+
+  .festive-theme .mobile-cart-bar {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+  }
+
+  .festive-theme .site-footer {
+    margin-top: 36px;
+    padding: 24px 0 18px;
+  }
+
+  .festive-theme .site-footer .brand {
+    justify-content: center;
+  }
+
+  .festive-theme .footer-meta {
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow {
+    display: none;
+  }
+
+  .festive-theme :is(
+    .fairy-light,
+    .holiday-ornament,
+    .product-card,
+    .shop-card,
+    .my-order,
+    .page,
+    .nav-glider,
+    .modal,
+    .cart-shade,
+    .cart-item,
+    .cart-sidebar,
+    .toast,
+    .primary,
+    .secondary,
+    .add-button,
+    .category-tabs button,
+    .choice,
+    .chip
+  ) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .christmas-snow,
+  .holiday-garland,
+  .festive-motion {
+    display: none;
+  }
+}

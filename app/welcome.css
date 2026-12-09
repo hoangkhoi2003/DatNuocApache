@@ -1,153 +1,1420 @@
-/* The welcome scene is isolated from ordering typography and layout. */
+/* ==========================================================================
+   trạm nước Vê Rờ — Bright Sunlit Luxury Noël Homepage
+   Desktop: Editorial split with couture frame & gliding drink switcher
+   Mobile: Clean edge-to-edge poster hierarchy with minimal visual chrome
+   ========================================================================== */
+
+html,
+body {
+  background: #faf6ee;
+}
+
+.welcome-experience {
+  --noel-display: 'Playfair Display', 'Lora', Georgia, serif;
+  --noel-ui: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --noel-ivory: #faf6ee;
+  --noel-ink: #173429;
+  --noel-ink-soft: rgba(23, 52, 41, 0.72);
+  --noel-ink-dim: rgba(23, 52, 41, 0.48);
+  --noel-crimson: #942537;
+  --noel-crimson-deep: #761929;
+  --noel-gold: #ad843d;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-std: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
 .welcome-screen {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  width: 100%;
+  overflow: clip;
+  background-color: var(--scene-bg, #faf6ee);
+  color: var(--noel-ink);
+  font-family: var(--noel-ui);
+  transition: background-color 0.9s var(--ease-expo);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.welcome-screen :is(button, a):focus-visible {
+  outline: 2px solid var(--noel-crimson);
+  outline-offset: 4px;
+}
+
+/* ---------- Full-bleed Sunlit Photography & Measured Curtain Wipe ---------- */
+
+.noel-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.noel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.noel-slide.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.noel-slide-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--img-pos-desktop, 74% 52%);
+  will-change: transform;
+  animation: noel-media-settle 1.5s var(--ease-expo) both;
+}
+
+@keyframes noel-media-settle {
+  from {
+    opacity: 0.84;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.noel-wipe-glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(198, 152, 72, 0.55) 28%,
+    rgba(255, 251, 240, 0.95) 50%,
+    rgba(198, 152, 72, 0.55) 72%,
+    transparent 100%
+  );
+  box-shadow: 0 0 24px 4px rgba(198, 152, 72, 0.25);
+}
+
+.noel-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0.94) 0%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0.72) 28%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0.24) 48%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0) 64%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0.52) 0%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0) 20%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0) 78%,
+      rgba(var(--scrim-rgb, 250, 246, 238), 0.65) 100%
+    );
+  transition: background 0.9s var(--ease-expo);
+}
+
+.noel-ghost-word {
+  position: absolute;
+  left: clamp(24px, 4.5vw, 68px);
+  bottom: clamp(78px, 11vh, 130px);
+  z-index: 6;
+  font-family: var(--noel-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(120px, 19vw, 280px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: rgba(173, 132, 61, 0.085);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Snowfall Canvas, Paper Grain & Couture Garland ---------- */
+
+.noel-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.noel-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.24;
+  background-size: 200px 200px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+.noel-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.noel-bulb {
+  animation: noel-twinkle 4.4s ease-in-out infinite;
+}
+
+.welcome-screen.is-paused .noel-bulb {
+  animation-play-state: paused;
+}
+
+@keyframes noel-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.noel-atelier-frame {
+  position: absolute;
+  inset: 16px 20px;
+  z-index: 10;
+  border: 1px solid rgba(173, 132, 61, 0.22);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.noel-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  color: rgba(173, 132, 61, 0.65);
+}
+
+.noel-corner--tl {
+  top: -6px;
+  left: -6px;
+}
+
+.noel-corner--tr {
+  top: -6px;
+  right: -6px;
+}
+
+.noel-corner--bl {
+  bottom: -6px;
+  left: -6px;
+}
+
+.noel-corner--br {
+  bottom: -6px;
+  right: -6px;
+}
+
+/* ---------- Sunlit Frosted Glass Material ---------- */
+
+.noel-frost {
+  background: rgba(255, 252, 246, 0.74);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(173, 132, 61, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 28px rgba(23, 52, 41, 0.06);
+}
+
+/* ---------- Header ---------- */
+
+.welcome-header {
+  position: relative;
+  z-index: 12;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  padding: 32px 56px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  animation: noel-fade-down 0.75s var(--ease-expo) 0.04s both;
+}
+
+@keyframes noel-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.welcome-header .brand {
+  color: var(--noel-ink);
+  font-family: var(--noel-display);
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.welcome-header .brand-icon {
+  color: var(--noel-crimson);
+}
+
+.welcome-header .brand-sub {
+  color: var(--noel-gold);
+  letter-spacing: 0.24em;
+  font-size: 8px;
+}
+
+.noel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--noel-ink);
+  transition: transform 0.26s var(--ease-expo), background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.welcome-admin svg {
+  color: var(--noel-crimson);
+  transition: transform 0.28s var(--ease-expo);
+}
+
+.welcome-admin:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(173, 132, 61, 0.45);
+  transform: translateY(-1px);
+}
+
+.welcome-admin:active {
+  transform: scale(0.96);
+}
+
+.welcome-admin:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Main Editorial Hero ---------- */
+
+.welcome-main {
+  position: relative;
+  z-index: 12;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  padding: 12px 56px 26px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
+  justify-content: center;
+  min-height: 0;
+}
+
+.noel-hero-copy {
+  max-width: 560px;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 6px 0 16px;
+}
+
+.noel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--noel-ink);
+  animation: noel-blur-rise 0.85s var(--ease-expo) 0.12s both;
+}
+
+.noel-badge-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--noel-crimson);
+  box-shadow: 0 0 0 4px rgba(148, 37, 55, 0.14);
+}
+
+.noel-headline {
+  margin: 24px 0 0;
+  font-family: var(--noel-display);
+  font-weight: 500;
+  font-size: clamp(50px, 5.6vw, 86px);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  color: var(--noel-ink);
+}
+
+.noel-headline-line {
+  display: block;
   overflow: hidden;
-  color: #f3eedc;
-  background: radial-gradient(ellipse at 76% 43%, #3b5143 0, #233d33 40%, #19342c 80%);
+  padding: 0.04em 0.12em 0.14em 0;
+  margin: -0.04em -0.12em -0.14em 0;
 }
-.welcome-screen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(110deg, transparent 0 100px, #fff8e803 100px 101px); pointer-events: none; }
-.welcome-header, .welcome-footer { width: min(100%, 1400px); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 56px; position: relative; z-index: 2; }
-.welcome-header .brand { color: #f3eedc; font-size: 25px; }
-.welcome-header .brand-icon { color: #d6ba80; }
-.welcome-header .brand-sub { color: #c1c6ad; }
-.welcome-admin { display: flex; align-items: center; gap: 7px; color: #c3cdbd; font-size: 12px; padding: 10px 0 10px 14px; }
-.welcome-admin:hover { color: #fff5da; }
-.welcome-main { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1.05fr; grid-template-rows: auto auto; align-content: center; align-items: center; width: min(100%, 1288px); margin: 0 auto; padding: 30px 56px 65px; }
-.welcome-story { grid-column: 1; grid-row: 1; position: relative; z-index: 2; align-self: end; animation: welcome-copy-in .95s .08s both; }
-.welcome-eyebrow { display: flex; align-items: center; gap: 10px; color: #cfbf98; font-size: 10px; font-weight: 500; letter-spacing: 2.2px; line-height: 1.8; }
-.welcome-eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: #d2b175; box-shadow: 0 0 0 5px #d2b17514; }
-.welcome-story h1 { margin: 25px 0 22px; font-family: var(--serif); font-size: clamp(42px, 4.8vw, 72px); font-weight: 400; letter-spacing: -2.5px; line-height: 1.22; }
-.welcome-story h1 em { color: #d7bf89; }
-.welcome-description { font-size: 14px; line-height: 1.95; color: #c2cbbd; }
-.welcome-actions { grid-column: 1; grid-row: 2; align-self: start; position: relative; z-index: 2; padding-top: 31px; animation: welcome-copy-in .95s .2s both; }
-.welcome-enter { display: inline-flex; align-items: center; justify-content: space-between; gap: 36px; min-height: 62px; padding: 9px 10px 9px 26px; border: 1px solid #f3ebd5; border-radius: 999px; background: #eee7d4; color: #253e31; font-size: 15px; font-weight: 600; box-shadow: 0 9px 35px #0c211e26, inset 0 1px 0 #fff; transition: background .25s, transform .25s, box-shadow .25s; }
-.welcome-enter-icon { width: 42px; height: 42px; display: grid; place-items: center; background: #2e4939; color: #f3ead4; border-radius: 50%; transition: transform .35s; }
-.welcome-enter:hover { background: #fff5dd; transform: translateY(-3px); box-shadow: 0 14px 40px #0c211e50; }
-.welcome-enter:hover .welcome-enter-icon { transform: rotate(45deg); }
-.welcome-enter:active { transform: translateY(0); }
-.welcome-enter:disabled { opacity: 1; }
-.welcome-actions > p { display: flex; gap: 8px; align-items: center; color: #b5c1ac; font-size: 10px; margin-top: 19px; line-height: 1.7; }
-.welcome-watermark { position: absolute; bottom: -8vw; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--serif); font-size: 23vw; letter-spacing: -1.4vw; line-height: 1; color: #c6d3b407; pointer-events: none; z-index: -1; }
-.welcome-footer { padding-top: 16px; padding-bottom: 24px; color: #b8c2ad; font-size: 9px; letter-spacing: 1.8px; }
-.welcome-motion { display: flex; align-items: center; gap: 7px; min-height: 36px; color: #b8c2ad; font-size: 10px; letter-spacing: 0; }
-.welcome-motion:hover { color: #fff0cc; }
 
-/* Transparent WebGL product scene: the glasses occupy space, without picture frames. */
-.welcome-art { grid-column: 2; grid-row: 1 / span 2; position: relative; width: 100%; height: 530px; isolation: isolate; }
-.welcome-halo { position: absolute; inset: -2% -10%; border-radius: 50%; background: radial-gradient(ellipse, #c9ce9b24, #a8bf8f12 38%, transparent 68%); pointer-events: none; }
-.welcome-object-stage { position: absolute; inset: -15px -40px 26px; z-index: 2; animation: welcome-object-in 1.3s cubic-bezier(.16,1,.3,1) both; }
-.welcome-webgl { position: absolute; inset: 0; outline: none; cursor: grab; touch-action: pan-y; border-radius: 40%; }
-.welcome-webgl.is-dragging { cursor: grabbing; }
-.welcome-webgl:focus-visible { outline: 1px dashed #e3cf9f88; outline-offset: -24px; }
-.welcome-webgl canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
-.welcome-webgl[data-ready="true"] canvas { opacity: 1; }
-.welcome-cutout { position: absolute; top: 0; left: 50%; height: 98%; width: auto; transform: translateX(-50%) rotate(6deg); pointer-events: none; object-fit: contain; opacity: 1; transition: opacity .55s; filter: drop-shadow(0 30px 20px #001d1a55); }
-.welcome-webgl[data-ready="true"]:not([data-unavailable="true"]) + .welcome-cutout { opacity: 0; }
-.welcome-webgl[data-unavailable="true"] canvas { opacity: 0; }
-.welcome-object-shadows { position: absolute; left: 8%; right: 8%; bottom: 64px; display: flex; gap: 20px; pointer-events: none; opacity: .7; }
-.welcome-object-shadows i { display: block; flex: 1; height: 12px; border-radius: 50%; background: #001d15; filter: blur(10px); animation: welcome-shadow 5.5s ease-in-out infinite; }
-.welcome-object-shadows i:nth-child(2) { height: 19px; transform: translateY(12px); animation-delay: -1.7s; }
-.welcome-object-shadows i:nth-child(3) { animation-delay: -3.4s; }
-.welcome-flavor-labels { position: absolute; left: 8%; right: 8%; bottom: 44px; display: flex; justify-content: space-around; pointer-events: none; color: #dacda9; font-family: var(--serif); font-size: 19px; font-style: italic; letter-spacing: .3px; }
-.welcome-flavor-labels span:nth-child(2) { transform: translateY(14px); color: #eee1bd; }
-.welcome-orbit { position: absolute; left: 5%; right: 5%; bottom: 57px; height: 112px; border: 1px solid #d0c49220; border-radius: 50%; transform: rotate(-12deg); pointer-events: none; }
-.welcome-art-caption { position: absolute; right: 5%; top: 0; display: flex; align-items: center; gap: 12px; font-size: 8px; letter-spacing: 2.4px; color: #c7c5a6; z-index: 3; pointer-events: none; }
-.welcome-art-caption > span { height: 1px; width: 34px; background: #c7c5a66b; }
-.welcome-art-note { position: absolute; bottom: -16px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; color: #c2cbb6; letter-spacing: .2px; }
-.welcome-screen.is-paused .welcome-object-shadows i { animation-play-state: paused; }
-.welcome-art.is-static .welcome-flavor-labels, .welcome-art.is-static .welcome-object-shadows { opacity: 0; }
-@keyframes welcome-object-in { from { opacity: 0; transform: translateY(35px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes welcome-shadow { 0%,100% { opacity: .8; scale: 1; } 50% { opacity: .45; scale: .85; } }
-
-/* The cream wash bridges the camera push into the ordering screen. */
-.welcome-screen.is-leaving { position: fixed; top: var(--welcome-top); left: 0; width: var(--welcome-width); height: var(--welcome-height); min-height: 0; z-index: 100; pointer-events: none; animation: welcome-exit var(--welcome-duration) linear both; }
-.welcome-screen.is-leaving :is(.welcome-story, .welcome-actions) { animation: welcome-copy-out .48s cubic-bezier(.4,0,.2,1) both; }
-.welcome-screen.is-leaving :is(.welcome-header, .welcome-footer) { animation: welcome-copy-out .4s .06s ease both; }
-.welcome-transition-wash { position: fixed; inset: 0; z-index: 101; pointer-events: none; background: radial-gradient(ellipse at var(--reveal-x) var(--reveal-y), #eee5ce 0, #faf9f5 65%); animation: welcome-wash var(--welcome-duration) cubic-bezier(.22,.61,.36,1) both; }
-.welcome-order.is-waiting { display: none; }
-.welcome-order.is-entering { animation: welcome-menu-in var(--welcome-duration) ease both; }
-.welcome-order.is-entering :is(.section-intro, .round-card, .menu-tools, .category-tabs, .product-card) { animation: welcome-content-in .52s cubic-bezier(.16,1,.3,1) both; animation-delay: .47s; }
-.welcome-order.is-entering .section-intro { animation-delay: .42s; }
-.welcome-order.is-entering .menu-tools { animation-delay: .51s; }
-.welcome-order.is-entering .category-tabs { animation-delay: .55s; }
-.welcome-order.is-entering .product-card { animation-delay: .59s; }
-.welcome-order.is-entering .product-card:nth-child(3n+2) { animation-delay: .64s; }
-.welcome-order.is-entering .product-card:nth-child(3n) { animation-delay: .69s; }
-
-@keyframes welcome-copy-in { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes welcome-copy-out { to { opacity: 0; transform: translateY(-18px); filter: blur(3px); } }
-@keyframes welcome-exit { 0%,35% { opacity: 1; } 85%,100% { opacity: 0; } }
-@keyframes welcome-wash { 0% { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); opacity: 0; } 12% { opacity: .35; } 54% { clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y)); opacity: 1; } 68% { opacity: .82; } 100% { clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y)); opacity: 0; } }
-@keyframes welcome-menu-in { 0%,35% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes welcome-content-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-
-@media (min-width: 1600px) { .welcome-main { padding-top: 60px; padding-bottom: 100px; } }
-@media (max-width: 1000px) and (min-width: 701px) {
-  .welcome-main { padding-right: 30px; padding-left: 36px; grid-template-columns: 1fr 1fr; }
-  .welcome-header, .welcome-footer { padding-left: 36px; padding-right: 36px; }
-  .welcome-story h1 { font-size: 46px; letter-spacing: -2px; }
-  .welcome-art { height: 440px; }
-  .welcome-object-stage { inset: 0 -30px 16px; }
-  .welcome-flavor-labels { left: 0; right: 0; font-size: 16px; }
-  .welcome-art-caption { font-size: 7px; }
-  .welcome-eyebrow { font-size: 8px; letter-spacing: 1.5px; }
+.noel-headline-top {
+  display: block;
+  white-space: nowrap;
+  animation: noel-line-rise 0.85s var(--ease-expo) 0.2s both;
 }
-@media (max-width: 700px) {
-  .welcome-header { padding: 19px 23px 12px; }
-  .welcome-header .brand { font-size: 21px; gap: 7px; letter-spacing: -.8px; }
-  .welcome-header .brand-icon { transform: scale(.85); width: 35px; }
-  .welcome-header .brand-sub { font-size: 6px; letter-spacing: 1.9px; }
-  .welcome-admin { font-size: 10px; gap: 3px; }
-  .welcome-admin svg { width: 12px; }
-  .welcome-main { display: flex; flex-direction: column; padding: 22px 24px 24px; justify-content: center; }
-  .welcome-story { align-self: center; text-align: center; }
-  .welcome-eyebrow { justify-content: center; font-size: 8px; letter-spacing: 1.6px; }
-  .welcome-story h1 { font-size: clamp(35px, 9.5vw, 49px); line-height: 1.2; margin: 17px 0 14px; letter-spacing: -1.5px; }
-  .welcome-description { font-size: 12px; line-height: 1.8; }
-  .welcome-art { flex: none; width: min(100%, 390px); height: 290px; margin-top: 8px; }
-  .welcome-object-stage { inset: -18px -23px 12px; }
-  .welcome-halo { inset: -15% -15%; }
-  .welcome-orbit { bottom: 35px; height: 65px; }
-  .welcome-art-caption { display: none; }
-  .welcome-art-note { bottom: -6px; font-size: 9px; }
-  .welcome-flavor-labels { bottom: 34px; font-size: 14px; left: 0; right: 0; }
-  .welcome-flavor-labels span:nth-child(2) { transform: translateY(7px); }
-  .welcome-object-shadows { bottom: 46px; }
-  .welcome-object-shadows i { height: 7px; }
-  .welcome-actions { padding-top: 8px; align-self: center; text-align: center; }
-  .welcome-enter { min-height: 55px; padding: 8px 8px 8px 24px; gap: 35px; font-size: 14px; }
-  .welcome-enter-icon { width: 37px; height: 37px; }
-  .welcome-actions > p { justify-content: center; font-size: 9px; margin-top: 13px; gap: 6px; }
-  .welcome-footer { padding: 9px 23px 17px; gap: 8px; }
-  .welcome-footer > span { font-size: 7px; letter-spacing: 1.1px; max-width: 185px; line-height: 1.8; }
-  .welcome-motion { font-size: 8px; gap: 5px; white-space: nowrap; }
-  .welcome-watermark { bottom: 80px; font-size: 24vw; }
 
+.noel-headline-accent {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--noel-crimson);
+  white-space: nowrap;
+  animation: noel-line-rise 0.95s var(--ease-expo) 0.32s both;
 }
-@media (max-width: 700px) and (max-height: 740px) {
-  .welcome-header { padding-top: 12px; padding-bottom: 7px; }
-  .welcome-main { padding-top: 12px; padding-bottom: 12px; }
-  .welcome-story h1 { font-size: 35px; margin: 12px 0 10px; }
-  .welcome-description { font-size: 11px; }
-  .welcome-art { height: 235px; margin-top: 0; }
-  .welcome-object-stage { inset: -17px -13px 3px; }
-  .welcome-flavor-labels { bottom: 20px; font-size: 12px; }
-  .welcome-art-note { bottom: -12px; font-size: 8px; }
-  .welcome-actions { padding-top: 17px; }
-  .welcome-actions > p { margin-top: 10px; }
-  .welcome-footer { padding-bottom: 10px; }
+
+@keyframes noel-line-rise {
+  from {
+    opacity: 0;
+    transform: translateY(88%);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
 }
-@media (max-width: 360px) { .welcome-header { padding-left: 16px; padding-right: 16px; } .welcome-main { padding-left: 16px; padding-right: 16px; } .welcome-header .brand { font-size: 19px; } .welcome-eyebrow { font-size: 7px; } .welcome-footer > span { max-width: 150px; } }
+
+@keyframes noel-blur-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ---------- Couture Crimson Primary CTA ---------- */
+
+.noel-cta-wrap {
+  margin-top: 34px;
+  animation: noel-fade-rise 0.9s var(--ease-expo) 0.44s both;
+}
+
+@keyframes noel-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.noel-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 62px;
+  padding: 8px 8px 8px 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.28);
+  background: linear-gradient(180deg, #a22a3e 0%, #831d2f 100%);
+  color: #fffaf0;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 2px 4px rgba(118, 25, 41, 0.16),
+    0 8px 18px rgba(118, 25, 41, 0.18),
+    0 18px 36px rgba(23, 52, 41, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.35s ease, filter 0.3s ease;
+}
+
+.noel-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 246, 224, 0.34) 50%, transparent 78%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+}
+
+.noel-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 4px 8px rgba(118, 25, 41, 0.18),
+    0 14px 28px rgba(118, 25, 41, 0.26),
+    0 24px 44px rgba(23, 52, 41, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.noel-cta:hover::after {
+  transform: translateX(130%);
+}
+
+.noel-cta:active {
+  transform: scale(0.97);
+}
+
+.noel-cta:disabled {
+  opacity: 1;
+}
+
+.noel-cta-label {
+  display: block;
+  height: 22px;
+  overflow: hidden;
+  line-height: 22px;
+}
+
+.noel-cta-roll {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.48s var(--ease-std);
+}
+
+.noel-cta-roll > span {
+  display: block;
+  height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.noel-cta:hover .noel-cta-roll,
+.noel-cta:focus-visible .noel-cta-roll {
+  transform: translateY(-50%);
+}
+
+.noel-cta-chip {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #faf3e4;
+  color: var(--noel-crimson-deep);
+  transition: transform 0.48s var(--ease-expo), background-color 0.25s ease;
+}
+
+.noel-cta-chip svg {
+  transition: transform 0.48s var(--ease-expo);
+}
+
+.noel-cta:hover .noel-cta-chip svg,
+.noel-cta:focus-visible .noel-cta-chip svg {
+  transform: rotate(-45deg);
+}
+
+/* ---------- Gliding-Pill Drink Switcher ---------- */
+
+.noel-switcher-row {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  animation: noel-fade-rise 0.9s var(--ease-expo) 0.56s both;
+}
+
+.noel-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 999px;
+}
+
+.noel-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.noel-tab-glider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--noel-ink);
+  box-shadow: 0 5px 16px rgba(23, 52, 41, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 0.52s var(--ease-quint),
+    width 0.52s var(--ease-quint),
+    opacity 0.2s ease;
+}
+
+.noel-tab-glider.is-ready {
+  opacity: 1;
+}
+
+.noel-tab {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--noel-ink-soft);
+  white-space: nowrap;
+  transition: color 0.32s ease, transform 0.2s var(--ease-spring);
+}
+
+.noel-tab:hover:not(.is-active) {
+  color: var(--noel-ink);
+}
+
+.noel-tab:active {
+  transform: scale(0.96);
+}
+
+.noel-tab.is-active {
+  color: #faf6ee;
+}
+
+.noel-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(173, 132, 61, 0.24);
+}
+
+.noel-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--noel-ink);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(173, 132, 61, 0.24);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.26s var(--ease-spring);
+}
+
+.noel-arrow:hover {
+  background: #ffffff;
+  border-color: var(--noel-gold);
+  transform: scale(1.06);
+}
+
+.noel-arrow:active {
+  transform: scale(0.93);
+}
+
+/* ---------- Music Pill & Quiet Footer ---------- */
+
+.welcome-sound {
+  position: relative;
+}
+
+.welcome-sound audio {
+  display: none;
+}
+
+.noel-music-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noel-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--noel-ink);
+  background: rgba(255, 252, 246, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(173, 132, 61, 0.28);
+  box-shadow: 0 4px 14px rgba(23, 52, 41, 0.05);
+  white-space: nowrap;
+  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease, transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
+}
+
+.noel-music-btn svg {
+  color: var(--noel-crimson);
+}
+
+.noel-music-btn .noel-music-muted-icon {
+  color: var(--noel-ink-dim);
+}
+
+.noel-music-btn:hover {
+  background: #ffffff;
+  border-color: var(--noel-crimson);
+  transform: translateY(-1px);
+}
+
+.noel-music-btn:active {
+  transform: scale(0.96);
+}
+
+.noel-music-btn.is-playing {
+  background: var(--noel-crimson);
+  border-color: var(--noel-crimson);
+  color: #fffaf0;
+  box-shadow: 0 6px 18px rgba(148, 37, 55, 0.24);
+}
+
+.noel-music-btn.is-playing svg {
+  color: #f8e4bd;
+}
+
+.noel-music-next {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--noel-crimson);
+  background: rgba(255, 252, 246, 0.9);
+  border: 1px solid rgba(148, 37, 55, 0.28);
+  box-shadow: 0 4px 12px rgba(23, 52, 41, 0.06);
+  animation: noel-pop-in 0.34s var(--ease-spring) both;
+  transition: transform 0.25s var(--ease-spring), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+@keyframes noel-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.noel-music-next:hover {
+  background: #ffffff;
+  border-color: var(--noel-crimson);
+  transform: scale(1.07);
+}
+
+.noel-music-next:active {
+  transform: scale(0.92);
+}
+
+.noel-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  width: 12px;
+}
+
+.noel-eq i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #f8e4bd;
+  animation: noel-eq-bounce 0.9s ease-in-out infinite alternate;
+}
+
+.noel-eq i:nth-child(1) {
+  height: 6px;
+}
+
+.noel-eq i:nth-child(2) {
+  height: 12px;
+  animation-delay: -0.3s;
+}
+
+.noel-eq i:nth-child(3) {
+  height: 8px;
+  animation-delay: -0.6s;
+}
+
+@keyframes noel-eq-bounce {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.welcome-audio-error {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(148, 37, 55, 0.24);
+  color: var(--noel-crimson);
+  width: 220px;
+  font-size: 11px;
+  line-height: 1.5;
+  box-shadow: 0 10px 26px rgba(23, 52, 41, 0.12);
+  z-index: 20;
+}
+
+.welcome-footer {
+  position: relative;
+  z-index: 12;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  padding: 14px 56px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(173, 132, 61, 0.16);
+  animation: noel-fade-rise 0.8s var(--ease-expo) 0.62s both;
+}
+
+.noel-footer-mark {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--noel-ink-dim);
+  white-space: nowrap;
+}
+
+.noel-footer-admin {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--noel-ink-soft);
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+
+.noel-footer-admin:hover {
+  color: var(--noel-crimson);
+}
+
+.noel-footer-admin svg {
+  color: var(--noel-crimson);
+}
+
+.welcome-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-footer .festive-motion.noel-motion-pill {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--noel-ink-soft);
+  background: rgba(255, 252, 246, 0.65);
+  border: 1px solid rgba(173, 132, 61, 0.2);
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.22s ease;
+}
+
+.welcome-footer .festive-motion.noel-motion-pill:hover {
+  background: #ffffff;
+  color: var(--noel-ink);
+}
+
+.welcome-footer .festive-motion.noel-motion-pill:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Silky Transition Wash into <Club /> Ordering Menu ---------- */
+
+.welcome-screen.is-leaving {
+  position: fixed;
+  top: var(--welcome-top);
+  left: 0;
+  width: var(--welcome-width);
+  height: var(--welcome-height);
+  min-height: 0;
+  z-index: 100;
+  pointer-events: none;
+  animation: welcome-exit var(--welcome-duration) linear both;
+}
+
+.welcome-screen.is-leaving :is(.noel-hero-copy, .noel-badge, .noel-headline, .noel-cta-wrap, .noel-switcher-row) {
+  animation: welcome-copy-out 0.44s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.welcome-screen.is-leaving :is(.welcome-header, .welcome-footer) {
+  animation: welcome-copy-out 0.36s 0.04s ease both;
+}
+
+.welcome-transition-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #f5ead6 0%, #faf6ee 64%);
+  animation: welcome-wash var(--welcome-duration) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.welcome-order.is-waiting {
+  display: none;
+}
+
+.welcome-order.is-entering {
+  animation: welcome-menu-in var(--welcome-duration) ease both;
+}
+
+.welcome-order.is-entering :is(.christmas-intro, .round-card, .menu-tools, .category-tabs, .product-card) {
+  animation: welcome-content-in 0.56s var(--ease-expo) both;
+  animation-delay: 0.44s;
+}
+
+.welcome-order.is-entering .christmas-intro {
+  animation-delay: 0.38s;
+}
+
+.welcome-order.is-entering .round-card {
+  animation-delay: 0.43s;
+}
+
+.welcome-order.is-entering .menu-tools {
+  animation-delay: 0.48s;
+}
+
+.welcome-order.is-entering .category-tabs {
+  animation-delay: 0.52s;
+}
+
+.welcome-order.is-entering .product-card {
+  animation-delay: 0.56s;
+}
+
+.welcome-order.is-entering .product-card:nth-child(3n + 2) {
+  animation-delay: 0.61s;
+}
+
+.welcome-order.is-entering .product-card:nth-child(3n) {
+  animation-delay: 0.66s;
+}
+
+@keyframes welcome-copy-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+
+@keyframes welcome-exit {
+  0%,
+  36% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes welcome-wash {
+  0% {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.48;
+  }
+  52% {
+    clip-path: circle(155vmax at var(--reveal-x) var(--reveal-y));
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    clip-path: circle(155vmax at var(--reveal-x) var(--reveal-y));
+    opacity: 0;
+  }
+}
+
+@keyframes welcome-menu-in {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes welcome-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Laptop & Compact Height Breakpoints ---------- */
+
+@media (max-width: 1180px) {
+  .welcome-header,
+  .welcome-main,
+  .welcome-footer {
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+
+  .noel-headline {
+    font-size: clamp(44px, 5vw, 68px);
+  }
+}
+
+@media (max-height: 760px) and (min-width: 821px) {
+  .welcome-header {
+    padding-top: 22px;
+    padding-bottom: 8px;
+  }
+
+  .noel-headline {
+    margin-top: 16px;
+    font-size: clamp(44px, 4.8vw, 68px);
+  }
+
+  .noel-cta-wrap {
+    margin-top: 24px;
+  }
+
+  .noel-cta {
+    min-height: 56px;
+  }
+
+  .welcome-footer {
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+}
+
+/* ---------- Framed Editorial Mobile Showcase Layout (≤ 820px) ---------- */
+
+@keyframes noel-card-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 820px) {
+  .welcome-screen {
+    display: grid;
+    grid-template-rows: auto minmax(260px, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100svh;
+    min-height: 600px;
+  }
+
+  /* Drop outer border frame & corner stars on mobile */
+  .noel-atelier-frame {
+    display: none;
+  }
+
+  .noel-garland {
+    height: 24px;
+    opacity: 0.62;
+  }
+
+  /* Row 1 — Clean, airy 2-item header: Brand left, Music pill right (Quản lý moves quietly to footer) */
+  .welcome-header {
+    grid-row: 1;
+    grid-column: 1;
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 18px 10px;
+    gap: 12px;
+  }
+
+  .welcome-header .brand {
+    font-size: 18.5px;
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .welcome-header .brand-icon {
+    width: 28px;
+    height: 34px;
+    transform: scale(0.82);
+  }
+
+  .welcome-header .brand-sub {
+    font-size: 6.5px;
+    letter-spacing: 0.18em;
+    margin-top: 2px;
+  }
+
+  .noel-header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .welcome-header .welcome-admin {
+    display: none;
+  }
+
+  .noel-music-group {
+    gap: 6px;
+  }
+
+  .noel-music-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .noel-music-btn .noel-music-muted-icon,
+  .noel-music-btn .noel-music-active-icon {
+    display: none;
+  }
+
+  .noel-music-btn.is-playing .noel-music-title {
+    display: block;
+    max-width: 126px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .noel-music-next {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  /* Row 2 — Crisp, un-fogged 4:5 sunlit holiday drink showcase card */
+  .noel-stage {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1;
+    margin: 2px 16px 0;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid rgba(173, 132, 61, 0.24);
+    box-shadow:
+      0 20px 44px -16px rgba(23, 52, 41, 0.16),
+      0 2px 6px rgba(173, 132, 61, 0.08);
+    animation: noel-card-settle 0.85s var(--ease-expo) 0.08s backwards;
+  }
+
+  .noel-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .noel-slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--img-pos-mobile, 92% 46%);
+    transform: none !important;
+  }
+
+  /* Subtle bottom contrast whisper ONLY behind the floating switcher — crystal glass stays 100% sunlit */
+  .noel-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(23, 36, 28, 0) 68%,
+      rgba(23, 36, 28, 0.18) 100%
+    );
+  }
+
+  .noel-ghost-word {
+    display: none;
+  }
+
+  /* Flatten main/hero wrappers so badge, switcher, headline & CTA snap directly onto the architectural grid */
+  .welcome-main,
+  .noel-hero-copy {
+    display: contents;
+  }
+
+  /* Frosted NOEL 2026 editorial badge floating in top-left of the photo showcase card */
+  .noel-badge.noel-frost {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    justify-self: start;
+    z-index: 14;
+    margin: 16px 0 0 30px;
+    padding: 6px 12px;
+    gap: 7px;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    color: var(--noel-ink);
+    background: rgba(255, 252, 246, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 6px 18px rgba(23, 52, 41, 0.08);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Gliding 3-drink switcher floating cleanly inside bottom of the photo card */
+  .noel-switcher-row {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+    justify-self: stretch;
+    z-index: 14;
+    margin: 0;
+    padding: 0 26px 12px;
+    width: 100%;
+  }
+
+  .noel-switcher.noel-frost {
+    width: 100%;
+    padding: 4px;
+    background: rgba(255, 252, 246, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 28px rgba(23, 52, 41, 0.14);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .noel-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  .noel-tab {
+    height: 36px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .noel-arrows {
+    display: none;
+  }
+
+  /* Row 3 — Left-aligned editorial Playfair headline matching Brand + Badge + CTA axis */
+  .noel-headline {
+    grid-row: 3;
+    grid-column: 1;
+    margin: 0;
+    padding: 18px 20px 0;
+    text-align: left;
+    font-size: clamp(36px, 9.8vw, 44px);
+    line-height: 1.06;
+    z-index: 12;
+  }
+
+  .noel-headline-top,
+  .noel-headline-accent {
+    white-space: normal;
+  }
+
+  /* Row 4 — Full-width crimson CTA directly paired under headline */
+  .noel-cta-wrap {
+    grid-row: 4;
+    grid-column: 1;
+    margin: 0;
+    padding: 16px 20px 14px;
+    width: 100%;
+    z-index: 12;
+  }
+
+  .noel-cta {
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 7px 6px 24px;
+    font-size: 15px;
+  }
+
+  .noel-cta-chip {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Row 5 — Quiet single-line footer with Quản lý left, Tạm dừng hiệu ứng right */
+  .welcome-footer {
+    grid-row: 5;
+    grid-column: 1;
+    padding: 8px 20px max(14px, env(safe-area-inset-bottom));
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(173, 132, 61, 0.14);
+  }
+
+  .noel-footer-mark {
+    display: none;
+  }
+
+  .noel-footer-admin {
+    display: inline-flex;
+  }
+
+  .welcome-footer .festive-motion.noel-motion-pill {
+    background: transparent;
+    border: 0;
+    padding: 4px 0;
+    min-height: 36px;
+    font-size: 11px;
+    color: var(--noel-ink-dim);
+  }
+}
+
+@media (max-width: 820px) and (max-height: 700px) {
+  .welcome-header {
+    padding: 10px 16px 6px;
+  }
+
+  .noel-headline {
+    padding: 14px 18px 0;
+    font-size: 32px;
+  }
+
+  .noel-cta-wrap {
+    padding: 12px 18px 10px;
+  }
+
+  .noel-cta {
+    min-height: 52px;
+    font-size: 14.5px;
+  }
+
+  .noel-cta-chip {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 380px) {
+  .welcome-header {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .noel-stage {
+    margin-left: 12px;
+    margin-right: 12px;
+    border-radius: 22px;
+  }
+
+  .noel-badge.noel-frost {
+    margin-left: 24px;
+  }
+
+  .noel-switcher-row {
+    padding: 0 22px 10px;
+  }
+
+  .noel-headline,
+  .noel-cta-wrap,
+  .welcome-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .welcome-header .brand {
+    font-size: 16.5px;
+  }
+
+  .noel-music-btn.is-playing .noel-music-title {
+    max-width: 92px;
+  }
+
+  .noel-headline {
+    font-size: 33px;
+  }
+
+  .noel-tab {
+    font-size: 10.5px;
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .welcome-experience *, .welcome-experience *::before, .welcome-experience *::after { animation: none !important; transition: none !important; }
+  .welcome-experience *,
+  .welcome-experience *::before,
+  .welcome-experience *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 
-  .welcome-enter:hover { transform: none; }
-  .welcome-motion { display: none; }
+  .noel-cta:hover,
+  .welcome-admin:hover,
+  .noel-arrow:hover,
+  .noel-music-btn:hover {
+    transform: none;
+  }
 }
-
-.welcome-screen.is-leaving :is(.welcome-flavor-labels, .welcome-art-note, .welcome-art-caption, .welcome-object-shadows) { animation: welcome-copy-out .45s both; }

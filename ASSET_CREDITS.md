@@ -1,6 +1,24 @@
 # Ảnh màn chào trạm nước Vê Rờ
 
-Đây là ảnh chụp minh họa cho màn chào, không đại diện món hoặc quán đang mở đơn. Ảnh được lưu trong `public/` để website không phụ thuộc việc tải ảnh từ bên thứ ba.
+## Bộ ảnh Noel tone sáng hiện tại
+
+Ba ảnh chụp studio minh họa cho giao diện trang chủ Noel nền sáng, lưu cục bộ trong `public/` (mang tính minh họa giao diện, không phải ảnh sản phẩm quán thật):
+
+- `public/noel-light-juice.jpg` — Nước trái cây mùa Noel (cam đỏ, nam việt quất, cành thông phủ tuyết, quả châu vàng trên nền tuyết ngà sáng).
+- `public/noel-light-boba.jpg` — Trà sữa trân châu đường nâu (ống hút vàng đồng, cam sấy, cành thông phủ tuyết, ruy băng champagne trên nền kem sáng).
+- `public/noel-light-coffee.jpg` — Cà phê sữa đá (cốc pha lê cắt giác, thanh quế, hoa hồi, cành thông tầm gửi đỏ trên nền đá sáng).
+
+## Nhạc Noel trang chủ (CC BY 4.0)
+
+Các bản nhạc nền mùa Giáng Sinh trong `public/` được phát hành theo giấy phép [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) của Kevin MacLeod (`incompetech.com`):
+
+- `public/noel-jingle-bells.mp3` — *"Jingle Bells"* — Kevin MacLeod (incompetech.com)
+- `public/noel-deck-the-halls.mp3` — *"Deck the Halls B"* — Kevin MacLeod (incompetech.com)
+- `public/noel-jingle-calm.mp3` — *"Jingle Bells (Calm)"* — Kevin MacLeod (incompetech.com)
+
+## Ảnh gốc trước đây (lưu trữ)
+
+Đây là ảnh chụp minh họa cho màn chào trước đây, không đại diện món hoặc quán đang mở đơn. Ảnh được lưu trong `public/` để website không phụ thuộc việc tải ảnh từ bên thứ ba.
 
 | Tệp | Tác giả | Ảnh gốc |
 | --- | --- | --- |

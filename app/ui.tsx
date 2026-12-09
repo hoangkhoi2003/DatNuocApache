@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { X, Minus, Plus, Check, ShoppingBag, Coffee, Sun, Salad } from "lucide-react";
+import { X, Minus, Plus, Check, ShoppingBag, Coffee, Snowflake, Salad } from "lucide-react";
 import { BRAND_NAME, canAdjustSugar, iceOptions, itemKind, money, sugarOptions, type Drink, type CartItem, type Shop } from "../lib/model";
 
-export function Brand() { return <div className="brand"><span className="brand-icon"><Sun size={16}/><Coffee size={24}/></span><span>{BRAND_NAME}<span className="brand-sub">THE MORNING CLUB</span></span></div>; }
+export function Brand() { return <div className="brand"><span className="brand-icon"><Snowflake size={16}/><Coffee size={24}/></span><span>{BRAND_NAME}<span className="brand-sub">THE CHRISTMAS CLUB</span></span></div>; }
 export function Modal({ title, subtitle, children, onClose, wide = false }: { title: string; subtitle?: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null), titleId = useId();
   useEffect(() => { const d = ref.current!; d.showModal(); return () => { d.close(); }; }, []);
@@ -31,6 +31,7 @@ export function DrinkArt({ type = "coffee", small = false }: { type?: string; sm
     {type==="matcha" && <><path d="M70 140 Q41 111 56 105 Q81 108 70 140" fill="#718250"/><path d="M70 140 Q85 110 94 120 Q93 137 70 140" fill="#98a577"/></>}
     {type==="coffee" && <g fill="#65452d"><ellipse cx="161" cy="143" rx="8" ry="5" transform="rotate(-30 161 143)"/><ellipse cx="173" cy="153" rx="8" ry="5" transform="rotate(20 173 153)"/><path d="M154 147 L166 139 M166 151 L180 155" stroke="#c1a281"/></g>}
     {type==="milk" && [95,108,122,100,116,130].map((x,i)=><circle key={i} cx={x} cy={134+(i%2)*7} r="5" fill="#534037" opacity=".9"/>)}
+    <g aria-hidden="true"><path d="M81 110Q112 119 143 110L142 121Q112 130 82 121Z" fill="#9a3045"/><path d="M84 114Q112 121 141 114" stroke="#e3c38a" strokeWidth="1"/><path d="M112 116Q92 99 94 112Q93 128 112 118Q130 101 132 114Q134 129 112 118" fill="#b74052" stroke="#e8bf89" strokeWidth="1"/><path d="m108 119-6 18 7-3 4 4 3-19" fill="#9a3045"/><circle cx="112" cy="117" r="3" fill="#edcc96"/></g>
     <path d="M80 59 L86 114" stroke="#fff" strokeWidth="3" strokeOpacity=".6" strokeLinecap="round"/>
   </svg></div>;
 }
