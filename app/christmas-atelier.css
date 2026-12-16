@@ -17,7 +17,7 @@
   --berry: #942537;
   --berry-dark: #761929;
   --champagne: #e8cfa0;
-  --display: 'Playfair Display', 'Lora', Georgia, serif;
+  --display: var(--serif);
   min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
