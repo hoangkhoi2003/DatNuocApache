@@ -3,6 +3,7 @@ import "./globals.css";
 import "./celebration-orders.css";
 import "./menu-items.css";
 import "./multi-shop.css";
+import "./admin.css";
 
 export const metadata: Metadata = {
   title: "tramnuocvero",
