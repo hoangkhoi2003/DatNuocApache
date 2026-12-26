@@ -1,0 +1,249 @@
+/* The same links appear on the storefront and the signed-in dashboard. */
+.header-cart, .nav-icon, .category-toggle { display: none; }
+.festive-theme .app-shell .site-header nav > button {
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+}
+
+.menu-area :is(.search-box input, .round-info),
+.app-shell :is(.my-order-head > div, .order-line > div, .modal-head > div) { min-width: 0; }
+.menu-area :is(.round-info, .product-body, .shop-tabs button),
+.app-shell :is(.cart-item-info, .cart-heading, .my-order, .shop-card-body, .preview-menu, .toast, .modal-head) {
+  overflow-wrap: anywhere;
+}
+.menu-area .search-box :is(svg, button), .product-price .add-button { flex-shrink: 0; }
+.menu-area .shop-tabs button { max-width: 100%; }
+.menu-area .product-price > span, .app-shell .cart-item-bottom,
+.app-shell :is(.shop-actions, .my-order-head, .my-order-foot, .my-order-foot > span) { flex-wrap: wrap; }
+.app-shell .my-order-head { gap: 10px; }
+.app-shell .my-order-head .status-pill { max-width: 100%; white-space: normal; }
+.app-shell .shop-card { display: flex; flex-direction: column; }
+.app-shell .shop-card-body { display: flex; flex: 1; flex-direction: column; }
+.app-shell .shop-meta { margin-top: auto; }
+
+@media (min-width: 701px) and (max-width: 960px) {
+  .festive-theme .app-shell .header-right { display: none; }
+  .festive-theme .app-shell .header-inner { gap: 10px; }
+  .festive-theme .app-shell .site-header nav { gap: 3px; }
+  .festive-theme .app-shell .site-header nav > button { padding-inline: 9px; font-size: 12px; }
+  .festive-theme .app-shell .menu-tools { gap: 8px; }
+  .festive-theme .menu-area :is(.search-box, .outline-button) { padding-inline: 10px; }
+}
+
+@media (max-width: 700px) {
+  .festive-theme .app-shell .site-header .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 8px 14px 10px;
+  }
+  .app-shell .brand-button { justify-self: start; max-width: 100%; }
+  .app-shell .brand-button .brand { gap: 7px; font-size: clamp(18px, 5.4vw, 23px); }
+  .app-shell .brand-button .brand-sub { margin-top: 3px; }
+  .app-shell .header-right .morning-note { display: none; }
+
+  .festive-theme .app-shell .site-header nav {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 3px;
+    margin: 0;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .festive-theme .app-shell .site-header nav > button {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    height: auto;
+    padding: 6px 1px;
+    border-radius: 12px;
+    font-size: clamp(12px, 3.35vw, 14px);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+    color: var(--olive);
+  }
+  .festive-theme .app-shell .site-header nav:has(> :nth-child(4)) > button {
+    font-size: clamp(11px, 3.05vw, 13px);
+  }
+  .app-shell .nav-icon { display: block; }
+  .festive-theme .app-shell .site-header nav > button.nav-active {
+    background: var(--olive);
+    color: var(--surface);
+    box-shadow: 0 2px 5px #17342924;
+  }
+  .app-shell .site-header .nav-count, .header-cart .cart-count {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 1px 4px;
+    background: var(--berry);
+    color: white;
+    border-radius: 20px;
+    border: 1px solid var(--surface);
+    font: 600 10px/1 var(--sans);
+  }
+  .app-shell .site-header .nav-count { top: 2px; left: calc(50% + 5px); }
+
+  /* Reserve space for the cart in the sticky header, outside the product list. */
+  .app-shell .header-cart {
+    position: relative;
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--berry);
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .header-cart .cart-count { top: -4px; left: 22px; }
+  body:has(.cart-sidebar.mobile-open) { overflow: hidden; }
+  .app-shell .cart-sidebar.mobile-open .cart-card { overflow: visible; }
+  .festive-theme .app-shell .cart-sidebar.mobile-open .cart-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding: 10px 14px;
+  }
+  .app-shell .cart-sidebar.mobile-open { max-height: 91dvh; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+  .app-shell .cart-heading .icon-button { min-width: 44px; height: 44px; }
+  .app-shell .cart-item-info > strong { margin-right: 24px; }
+  .app-shell .remove-item { width: 36px; height: 36px; top: 6px; }
+  .app-shell .stepper.mini { gap: 6px; }
+  .app-shell .stepper.mini button { width: 34px; height: 34px; }
+  .app-shell .cart-item-bottom > b { margin-left: auto; }
+  .app-shell .cart-items { max-height: none; }
+  .festive-theme .app-shell .toast {
+    width: fit-content;
+    min-width: 0;
+    max-width: calc(100vw - 28px);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    border-radius: 14px;
+    font-size: 12px;
+    padding: 9px 14px;
+  }
+  .app-shell .toast button { min-width: 30px; min-height: 30px; }
+  .app-shell .cart-shade ~ .toast { top: 10px; bottom: auto; }
+
+  /* Use whole buttons even when there are more categories than fit in one row. */
+  .festive-theme .menu-area .menu-tools { gap: 8px; margin: 14px 0 12px; }
+  .festive-theme .menu-area .search-box { gap: 8px; padding: 0 8px 0 12px; }
+  .menu-area .search-box input { flex: 1; padding: 0; }
+  .menu-area .search-box button { min-width: 32px; height: 40px; }
+  .festive-theme .menu-area .outline-button { padding-inline: 11px; gap: 5px; }
+  .menu-area .category-picker { display: flex; align-items: start; gap: 6px; }
+  .festive-theme .menu-area :is(.category-tabs, .menu-kind-tabs) {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .festive-theme .menu-area .category-tabs:not(:has(:nth-child(3))) { grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); }
+  .festive-theme .menu-area .menu-kind-tabs { padding: 3px; border-radius: 14px; margin-bottom: 10px; }
+  .festive-theme .menu-area :is(.category-tabs, .menu-kind-tabs) button, .category-toggle {
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 3px;
+    font-size: clamp(11px, 3.15vw, 13px);
+    border-radius: 12px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .menu-area .category-tabs button[data-folded] { display: none; }
+  .category-toggle {
+    display: flex;
+    align-items: center;
+    flex: 0 0 44px;
+    color: var(--olive);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .category-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  .festive-theme .menu-area .menu-count { font-size: 12px; margin: 13px 0 10px; }
+  .festive-theme .menu-area .product-body { padding: 11px; }
+  .menu-area .product-label { max-width: calc(100% - 16px); }
+  .menu-area .product-price { gap: 4px; flex-wrap: wrap; }
+  .menu-area .product-price > span { gap: 3px; }
+  .menu-area .product-price small:empty { display: none; }
+  .menu-area .product-price .add-button { margin-left: auto; }
+  .menu-area .product-price strong { font-size: clamp(13px, 3.7vw, 15px); }
+
+  .festive-theme .inner-page:not(.admin-page) .page-heading { margin: 4px 0 18px; gap: 12px; }
+  .festive-theme .inner-page:not(.admin-page) .page-heading h1 { margin: 7px 0; font-size: clamp(25px, 7vw, 32px); }
+  .festive-theme .inner-page:not(.admin-page) .page-heading p { font-size: 13px; line-height: 1.6; }
+  .app-shell :is(.my-orders, .shops-grid) { gap: 15px; grid-template-columns: minmax(0, 1fr); }
+  .app-shell :is(.shop-card-body, .my-order) { padding: 16px; }
+  .app-shell .shop-actions button, .app-shell .my-order-foot button { min-height: 44px; font-size: 13px; }
+  .app-shell .shop-actions .icon-button { min-width: 44px; }
+  .app-shell .shop-actions .secondary:only-child, .app-shell .shop-actions .secondary:nth-last-child(2) { flex: 1; }
+  .app-shell :is(.shop-meta, .my-order-head small, .order-line p, .order-line small, .my-order-foot > span) {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .app-shell .my-order-head { align-items: start; flex-direction: column; }
+  .app-shell .my-order-head h3 { font-size: 20px; margin-top: 5px; }
+  .app-shell .my-order .order-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+  .my-order .order-line > :first-child { grid-row: 1/3; align-self: start; }
+  .my-order .order-line > b { grid-column: 2; color: var(--olive); }
+  .my-order .order-line :is(strong, b) { font-size: 13px; }
+  .app-shell .my-order-foot > span { justify-content: space-between; width: 100%; }
+  .app-shell .my-order-foot > div { margin-left: auto; }
+  .app-shell .guest-payment { overflow-wrap: anywhere; }
+  .app-shell .guest-payment-grid.with-qr, .app-shell .recipient-payments { grid-template-columns: minmax(0, 1fr); }
+  .guest-payment .payment-math > div { flex-wrap: wrap; gap: 5px 10px; }
+  .guest-payment .payment-math :is(strong, b) { margin-left: auto; }
+  .guest-payment .payment-math strong { font-size: clamp(19px, 5vw, 23px); }
+  .guest-payment .payment-person-actions > button { flex: 1 1 144px; white-space: normal; padding-inline: 8px; }
+  .app-shell .modal { overflow-wrap: anywhere; overscroll-behavior: contain; }
+  .app-shell .modal :is(fieldset, .choice-grid) { min-width: 0; }
+  .app-shell .modal .choice { min-width: min(110px, 100%); padding-right: 28px; }
+  .app-shell .modal :is(.chip, .choice, .check-row, .icon-button) { min-height: 44px; }
+  .app-shell .modal .icon-button { min-width: 44px; }
+  .app-shell .modal-foot:has(.stepper) { padding: 12px; gap: 8px; }
+  .app-shell .modal-foot .stepper { padding: 2px; gap: 6px; }
+  .app-shell .modal-foot .stepper button { width: 36px; height: 38px; }
+  .app-shell .modal-foot .primary.grow { padding: 9px; font-size: 12px; }
+  .app-shell .modal-foot .primary.grow svg { display: none; }
+}
+
+@media (max-width: 379px) {
+  .header-cart .cart-caption, .category-tabs button svg { display: none; }
+  .festive-theme .app-shell .christmas-intro h1 { font-size: clamp(19px, 5.8vw, 22px); }
+  .festive-theme .app-shell .header-cart { padding-inline: 10px; }
+  .festive-theme .menu-area .outline-button { padding-inline: 8px; font-size: 11px; }
+  .festive-theme .menu-area .product-grid { gap: 9px; }
+  .festive-theme .menu-area .product-body { padding: 9px; }
+  .menu-area .product-price > span { flex-direction: column; gap: 0; }
+  .app-shell .modal-foot:has(.stepper) { flex-direction: column; }
+  .app-shell .modal-foot .primary.grow { width: 100%; }
+}
+
+@media (max-width: 700px) and (max-height: 580px) {
+  .app-shell .modal :is(.modal-head, .modal-foot), .festive-theme .app-shell .cart-sidebar.mobile-open .cart-heading { position: static; }
+}

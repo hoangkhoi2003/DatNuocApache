@@ -26,11 +26,7 @@
   .admin-mobile { display: inline-flex; }
   .admin-desktop, .admin-page .page-heading :is(.eyebrow, p),
   .admin-page .order-desk-heading :is(.eyebrow, p) { display: none; }
-  .admin-shell .brand-button { grid-column: 1/-1; justify-self: center; }
-  .admin-shell .header-inner nav { margin-top: 3px; }
-  .festive-theme .admin-shell .site-header nav > button { font-size: clamp(11px, 3.1vw, 13px); justify-content: center; }
   .admin-shell .admin-view-switch { scroll-margin-top: 18px; }
-  .admin-shell .nav-count { position: absolute; top: 0; right: 0; font-size: 8px; padding: 1px 4px; }
   .admin-page { padding-top: 0; }
   .festive-theme .admin-shell.is-admin .page-heading { align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
   .admin-page .page-heading h1 { margin: 0; font-size: clamp(24px, 7vw, 30px); font-weight: 500; }

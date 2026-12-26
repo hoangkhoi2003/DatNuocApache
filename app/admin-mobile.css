@@ -42,11 +42,7 @@
 .festive-theme .is-admin .footer-meta { width: auto; }
 
 @media (max-width: 700px) {
-  .festive-theme .app-shell .header-inner { padding: 10px 14px 6px; grid-template-columns: minmax(0,1fr) auto; }
-  .festive-theme .app-shell .site-header nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); width: 100%; min-width: 0; gap: 3px; padding: 5px 0; height: auto; }
-  .festive-theme .app-shell .site-header nav > button { height: auto; min-height: 44px; padding: 8px 3px; font-size: 12px; border-radius: 8px; white-space: nowrap; }
-  .festive-theme .app-shell .nav-count { min-width: 15px; padding: 1px 4px; font-size: 10px; margin-left: 3px; }
-  .festive-theme .app-shell .page { padding: 16px 14px calc(90px + env(safe-area-inset-bottom)); }
+  .festive-theme .app-shell .page { padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); }
   .festive-theme .app-shell .christmas-intro { min-height: 98px; padding: 15px 16px; margin-bottom: 14px; }
   .festive-theme .app-shell .christmas-intro h1 { font-size: 24px; margin: 5px 0; }
   .festive-theme .app-shell .round-card { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 10px; padding: 14px; }
@@ -80,9 +76,6 @@
   .festive-theme .app-shell .product-body h3 { font-size: 14px; line-height: 1.55; }
   .festive-theme .app-shell .product-price { font-size: 14px; }
   .festive-theme .app-shell .add-button { min-width: 44px; min-height: 44px; }
-  .festive-theme .app-shell .category-tabs { gap: 7px; margin-right: 0; max-width: 100%; padding-right: 8px; }
-  .festive-theme .app-shell .category-tabs button { min-height: 42px; font-size: 13px; }
-  .festive-theme .app-shell .mobile-cart-bar { bottom: calc(12px + env(safe-area-inset-bottom)); left: 14px; right: 14px; width: auto; border-radius: 14px; }
   .festive-theme .app-shell .modal { max-width: calc(100vw - 20px); max-height: calc(100dvh - 24px); }
   .festive-theme .app-shell .form-two { grid-template-columns: minmax(0,1fr); }
 }
