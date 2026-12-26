@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Check, ChevronRight, Clock3, Coffee, Copy, Leaf, LoaderCircle, Minus, Plus, Search, Settings2, ShoppingBag, Store, Sun, Trash2, Upload, Users, X, Pencil, RefreshCw, CalendarDays, AlertCircle, FileImage, ImagePlus, Snowflake, Gift } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronRight, Clock3, Coffee, Copy, Download, Leaf, LoaderCircle, Minus, Plus, Search, ShoppingBag, Store, Sun, Trash2, Upload, Users, X, Pencil, RefreshCw, CalendarDays, AlertCircle, FileImage, ImagePlus, Snowflake, Gift } from "lucide-react";
 import { Brand, ItemArt, Empty, Modal, ProductModal } from "./ui";
 import ImportMenu from "./import-menu";
 import { ChristmasRibbon, FestiveMotionButton } from "./festive";
@@ -27,7 +27,9 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   const [category,setCategory]=useState("Tất cả"),[search,setSearch]=useState(""),[product,setProduct]=useState<{drink:Drink;shop:Shop}|null>(null),[cart,setCart]=useState<CartItem[]>([]),[name,setName]=useState(""),[cartVisible,setCartVisible]=useState(false);
   const [importer,setImporter]=useState<{shop?:Shop}|null>(null),[roundShop,setRoundShop]=useState<string|null>(null),[previewShop,setPreviewShop]=useState<Shop|null>(null),[menuImages,setMenuImages]=useState<Shop|null>(null);
   const [toast,setToast]=useState(""),[editing,setEditing]=useState<string|null>(null),[cancelTarget,setCancelTarget]=useState<Order|null>(null),[exportText,setExportText]=useState<string|null>(null),[adminRound,setAdminRound]=useState("");
+  const [showExport, setShowExport] = useState(false);
   const [adminPanel,setAdminPanel]=useState<"orders"|"payment"|"invitation"|"menu">("orders");
+  const adminNavigation = useRef<HTMLDivElement>(null);
   const [exportImage,setExportImage]=useState<{round:Round;shop:Shop;shops:Shop[];orders:Order[];payment?:PaymentView;initialAudience:ExportAudience}|null>(null);
   const [deleteTarget,setDeleteTarget]=useState<Shop|null>(null),[deleteError,setDeleteError]=useState("");
   const libraryShops=data.shops.filter(s=>!s.archived);
@@ -63,6 +65,12 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   async function logout(){setPosting(true);try{const res=await fetch("/api/auth/logout",{method:"POST"});if(!res.ok)throw new Error("Chưa đăng xuất được. Thử lại nhé.");window.location.assign("/");}catch(e){notify(e instanceof Error?e.message:"Chưa đăng xuất được.");setPosting(false);}}
   function addItem(item:CartItem){if(!product)return;const scopedItem={...item,shopId:product.shop.id,shopName:product.shop.name};setCart(old=>[...old,scopedItem]);setProduct(null);notify("Đã thêm "+item.name+" vào giỏ.");}
   function updateQuantity(key:string,delta:number){setCart(old=>old.map(i=>i.key===key?{...i,quantity:Math.min(20,i.quantity+delta)}:i).filter(i=>i.quantity>0));}
+  function selectAdminPanel(panel: typeof adminPanel) {
+    setAdminPanel(panel);
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      requestAnimationFrame(() => adminNavigation.current?.scrollIntoView({ block: "start" }));
+    }
+  }
   async function placeOrder(){
     if(!name.trim()||name.trim().length<2){notify("Điền tên của bạn (ít nhất 2 ký tự) trước nhé.");return;}
     if(!round||!open){notify("Đợt đặt đã chốt.");return;}
@@ -73,6 +81,11 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   }
   function editOrder(order:Order){setCart(order.items.map(i=>({...i,key:crypto.randomUUID()})));setName(order.name);setEditing(order.id);setView("menu");setCartVisible(true);notify("Bạn đang sửa đơn. Bấm Cập nhật đơn để lưu thay đổi.");}
   async function copy(text:string){try{await navigator.clipboard.writeText(text);notify("Đã copy nội dung.");}catch{setExportText(text);}}
+  function csv(orders:Order[]){
+    const cell=(s:string|number)=>'"'+String(s).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+    const rows=[["Tên","Quán","Món","Size / phần","Đường","Đá","Topping","Ghi chú","Số lượng","Đơn giá","Thành tiền","Đã thanh toán"],...orders.flatMap(o=>o.items.map(i=>[o.name,itemShopName(i,data.rounds.find(r=>r.id===o.roundId)!,data.shops),i.name,i.size,i.sugar,i.ice,i.toppings.join(", "),i.note,i.quantity,i.price,i.quantity*i.price,o.paid?"Có":"Chưa"]))];
+    const url=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="tram-nuoc-don-hang.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   const cartContent=<>
     <div className="cart-heading"><span className="bag-circle"><ShoppingBag size={19}/></span><div><h3>{editing?"Chỉnh đơn của bạn":"Giỏ món của bạn"}</h3><p>{quantity?quantityLabel(cart)+", thêm chút niềm vui":"Món ngon đang chờ bạn"}</p></div>{cartVisible&&<button className="icon-button mobile-only" onClick={()=>setCartVisible(false)} aria-label="Đóng giỏ"><X size={19}/></button>}</div>
     {!cart.length?<Empty title="Chọn một món bạn thích" text="Thêm món yêu thích vào giỏ để đặt chung cùng cả team."/>:<div className="cart-items">{cart.map(i=><div className="cart-item" key={i.key}><ItemArt item={i} small/><div className="cart-item-info"><strong>{i.name}</strong>{round&&roundShops.length>1&&<small className="item-shop-name">{itemShopName(i,round,data.shops)}</small>}<span>{itemOptions(i)}</span>{!!i.toppings.length&&<span>+ {i.toppings.join(", ")}</span>}{i.note&&<span className="note-text">{i.note}</span>}<div className="cart-item-bottom"><div className="stepper mini"><button onClick={()=>updateQuantity(i.key,-1)} aria-label={"Bớt "+i.name}><Minus size={12}/></button><b>{i.quantity}</b><button disabled={i.quantity>=20} onClick={()=>updateQuantity(i.key,1)} aria-label={"Thêm "+i.name}><Plus size={12}/></button></div><b>{money(i.price*i.quantity)}</b></div></div><button className="remove-item" aria-label={"Bỏ "+i.name} onClick={()=>setCart(cart.filter(c=>c.key!==i.key))}><X size={13}/></button></div>)}</div>}
@@ -88,7 +101,7 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   const editRoundReason=chosenRound?roundEditReason(chosenRound,chosenOrders,chosenPayment?.version):"";
   const ownPayments=(data.payments||[]).map(p=>({...p,recipients:p.recipients.filter(r=>r.orderIds.some(id=>myOrders.some(o=>o.id===id)))})).filter(p=>p.recipients.length);
   const paymentDue=ownPayments.some(p=>p.status==="open"&&p.recipients.some(r=>!r.paid&&r.amount>0));
-  return <div className={`app-shell${view==="admin"?" is-admin":""}`}>
+  return <div className={`app-shell${initialView==="admin"?" admin-shell":""}${view==="admin"?" is-admin":""}`}>
     {view!=="admin"&&<ChristmasRibbon/>}
     <header className="site-header"><div className="header-inner"><button className="brand-button" onClick={()=>initialView==="admin"?window.location.assign("/"):setView("menu")} aria-label={`${BRAND_NAME} — Trang chủ`}><Brand/></button><nav aria-label="Điều hướng chính">{([{id:"menu",label:"Đặt món"},{id:"shops",label:"Quán"},{id:"orders",label:"Đơn của tui"},...(data.viewer.admin||initialView==="admin"?[{id:"admin",label:"Quản lý"}]:[])] as {id:View;label:string}[]).map(n=><button key={n.id} className={view===n.id?"nav-active":""} aria-current={view===n.id?"page":undefined} onClick={()=>n.id==="admin"?window.location.assign("/admin"):setView(n.id)}>{n.label}{n.id==="orders"&&myOrders.length>0&&<span className="nav-count">{myOrders.length}</span>}</button>)}</nav><div className="header-right"><span className="morning-note"><Snowflake size={16}/> Merry Christmas!</span></div></div></header>
     <main className="page" key={view}>
@@ -120,18 +133,66 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
     {view==="admin"&&loading&&<div className="admin-loading" role="status"><LoaderCircle className="spin" size={22}/>Đang tải trang quản lý…</div>}
     {view==="admin"&&!loading&&!data.viewer.admin&&!syncError&&<Empty title="Đăng nhập để quản lý" text="Phiên đăng nhập đã hết. Đăng nhập lại để tiếp tục."><a className="primary" href="/admin">Đăng nhập quản lý</a></Empty>}
     {view==="admin"&&data.viewer.admin&&<section className="inner-page admin-page"><div className="page-heading"><div><h1>Quản lý đơn</h1><p>Đơn hàng, thanh toán và menu của team.</p></div><button className="primary" onClick={()=>setRoundShop(shop?.id||libraryShops[0]?.id||"")}><Plus size={17}/>Mở đợt mới</button></div>
-      <div className="admin-toolbar"><label className="field">Đợt đặt<select value={chosenRound?.id||""} onChange={e=>{setAdminRound(e.target.value);setAdminShopId("");setAdminPanel("orders");}}>{[...data.rounds].reverse().map(r=><option key={r.id} value={r.id}>{r.title} · {date(r.deadline)} · {time(r.deadline)}</option>)}</select></label><button className="icon-button" onClick={refresh} aria-label="Làm mới đơn hàng" title="Làm mới đơn hàng"><RefreshCw size={18}/></button></div>
-      {chosenRound&&chosenShop&&<><div className="stats-grid"><div><span>Đơn đã nhận</span><strong>{chosenOrders.length}<small> đơn · {chosenOrders.reduce((n,o)=>n+o.items.reduce((m,i)=>m+i.quantity,0),0)} món</small></strong></div><div><span>{chosenRound.invitation?.active?"Cần thu từ team":chosenPayment?.version?"Tổng bill cần thu":"Tổng tiền món"}</span><strong>{money(chosenRound.invitation?.active?0:chosenPayment?.version?chosenPayment.finalTotal!:chosenOrders.reduce((n,o)=>n+o.total,0))}</strong></div></div>
-      <div className="admin-round"><div><h3>{chosenShops.map(s=>s.name).join(" · ")}</h3><p><Clock3 size={14}/>Chốt {time(chosenRound.deadline)} · {date(chosenRound.deadline)}<span className="status-pill">{statusNames[chosenRound.status==="open"&&!isOpen(chosenRound,now)?"closed":chosenRound.status]}</span></p></div><div className="action-buttons"><button className="secondary" disabled={posting||!!editRoundReason} title={editRoundReason} onClick={()=>setEditingRound(chosenRound)}><Pencil size={16}/>Sửa giờ & quán</button>{chosenRound.status==="open"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"closed"},"Đã chốt đơn của team.")}>Chốt đợt này<Check size={16}/></button>}{chosenRound.status==="closed"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"ordered"},"Đã đánh dấu đặt quán.")}>Đã đặt với quán<Check size={16}/></button>}{chosenRound.status==="ordered"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"arrived"},"Nước tới rồi. Chúc team ngon miệng!")}>Nước tới rồi<Check size={16}/></button>}</div></div>
+      <div className="admin-toolbar">
+        <label className="field">
+          <span className="admin-desktop">Đợt đặt</span>
+          <span className="admin-mobile round-selection" aria-hidden="true">
+            <CalendarDays size={18}/>{chosenRound?.title || "Chưa có đợt đặt"}<ChevronDown size={17}/>
+          </span>
+          <select aria-label="Đợt đặt" value={chosenRound?.id||""} onChange={e=>{setAdminRound(e.target.value);setAdminShopId("");setAdminPanel("orders");}}>
+            {[...data.rounds].reverse().map(r=><option key={r.id} value={r.id}>{r.title} · {date(r.deadline)} · {time(r.deadline)}</option>)}
+          </select>
+        </label>
+        <button className="secondary" aria-label="Làm mới" onClick={refresh}><RefreshCw size={17}/><span className="admin-desktop">Làm mới</span></button>
+      </div>
+      {chosenRound&&chosenShop&&<>
+      <div className="stats-grid">
+        <div><span>Đơn đã nhận</span><strong>{chosenOrders.length}<small> đơn</small></strong><Users size={23}/></div>
+        <div><span>Món đã đặt</span><strong>{chosenOrders.reduce((n,o)=>n+o.items.reduce((m,i)=>m+i.quantity,0),0)}<small> món</small></strong><Coffee size={23}/></div>
+        <div><span>{chosenRound.invitation?.active?"Cần thu từ team":chosenPayment?.version?"Tổng bill cần thu":"Tổng tiền món"}</span><strong>{money(chosenRound.invitation?.active?0:chosenPayment?.version?chosenPayment.finalTotal!:chosenOrders.reduce((n,o)=>n+o.total,0))}</strong><ShoppingBag size={23}/></div>
+        <div><span>{chosenRound.invitation?.active?"Đã thu trước khi mời":"Đã xác nhận thu"}</span><strong>{money(chosenRound.invitation?.active?(chosenPayment?.recipients.reduce((n,r)=>n+(r.receivedAmount||0),0)||0):chosenPayment?.version?chosenPayment.recipients.filter(r=>r.paid).reduce((n,r)=>n+r.amount,0):chosenOrders.filter(o=>o.paid).reduce((n,o)=>n+o.total,0))}</strong><Check size={23}/></div>
+      </div>
+      <div className="admin-round">
+        <div>
+          <h3>{chosenShops.map(s=>s.name).join(" · ")}</h3>
+          <p>
+            <span className="round-deadline"><Clock3 size={14}/>Chốt {time(chosenRound.deadline)} · {date(chosenRound.deadline)}</span>
+            <span className="status-pill">{statusNames[chosenRound.status==="open"&&!isOpen(chosenRound,now)?"closed":chosenRound.status]}</span>
+          </p>
+        </div>
+        <div className="action-buttons">
+          <button className="secondary" disabled={posting||!!editRoundReason} title={editRoundReason} onClick={()=>setEditingRound(chosenRound)}><Pencil size={16}/>Sửa giờ & quán</button>
+          {chosenRound.status==="open"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"closed"},"Đã chốt đơn của team.")}>Chốt đợt này<Check size={16}/></button>}
+          {chosenRound.status==="closed"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"ordered"},"Đã đánh dấu đặt quán.")}>Đã đặt với quán<Check size={16}/></button>}
+          {chosenRound.status==="ordered"&&<button className="primary" disabled={posting} onClick={()=>safeMutation({action:"setStatus",roundId:chosenRound.id,status:"arrived"},"Nước tới rồi. Chúc team ngon miệng!")}>Nước tới rồi<Check size={16}/></button>}
+        </div>
+      </div>
       {editRoundReason&&<p className="round-edit-help">{editRoundReason} Chức năng sửa giờ và quán đã khóa.</p>}
       {chosenShops.length>1&&<label className="field shop-export-select">Quán đang xem<select value={chosenShop.id} onChange={e=>setAdminShopId(e.target.value)}>{chosenShops.map(s=><option key={s.id} value={s.id}>{s.name} · {ordersForShop(chosenRound,s.id,chosenOrders).reduce((n,o)=>n+o.items.reduce((m,i)=>m+i.quantity,0),0)} món đã đặt</option>)}</select></label>}
       {chosenRound.invitation?.active&&adminPanel!=="invitation"&&<InvitationBanner key={chosenRound.id} round={chosenRound}/>}
-      <div className="admin-view-switch" role="group" aria-label="Khu vực quản lý"><button aria-pressed={adminPanel==="orders"} onClick={()=>setAdminPanel("orders")}><ShoppingBag size={17}/>Đơn hàng<span>{chosenOrders.length}</span></button><button aria-pressed={adminPanel==="payment"} onClick={()=>setAdminPanel("payment")}><Coffee size={17}/>Thanh toán</button><button aria-pressed={adminPanel==="invitation"} onClick={()=>setAdminPanel("invitation")}><Sun size={17}/>Người mời</button><button aria-pressed={adminPanel==="menu"} onClick={()=>setAdminPanel("menu")}><ImagePlus size={17}/>Menu & ảnh</button></div>
-      <div hidden={adminPanel!=="orders"}>
-      <div className="admin-share-actions" aria-label="Gửi đơn và bill"><button className="primary" disabled={!chosenShopOrders.length} onClick={()=>setExportImage({round:chosenRound,shop:chosenShop,shops:chosenShops,orders:chosenOrders,payment:chosenPayment,initialAudience:"shop"})}><FileImage size={17}/>Ảnh gửi quán</button><button className="secondary" disabled={!chosenOrders.length} onClick={()=>setExportImage({round:chosenRound,shop:chosenShop,shops:chosenShops,orders:chosenOrders,payment:chosenPayment,initialAudience:"team"})}><FileImage size={17}/>Ảnh bill team</button><button className="secondary" disabled={!chosenShopOrders.length} onClick={()=>copy(shopOrderText(chosenRound,chosenShop,data.orders))}><Copy size={17}/>Copy đơn gửi quán</button></div>
-      {chosenPayment&&<AdminOrders key={chosenRound.id+":"+!!chosenRound.invitation?.active} shops={data.shops} round={chosenRound} orders={chosenOrders} payment={chosenPayment} posting={posting} mutate={mutate}/>}
+      <div ref={adminNavigation} className="admin-view-switch" role="group" aria-label="Khu vực quản lý">
+        <button aria-pressed={adminPanel==="orders"} onClick={()=>selectAdminPanel("orders")}><ShoppingBag size={17}/>Đơn & đối soát<span>{chosenOrders.length}</span></button>
+        <button aria-pressed={adminPanel==="payment"} onClick={()=>selectAdminPanel("payment")}><Coffee size={17}/>Bill & thanh toán</button>
+        <button aria-pressed={adminPanel==="invitation"} onClick={()=>selectAdminPanel("invitation")}><Sun size={17}/>Người mời nước</button>
+        <button aria-pressed={adminPanel==="menu"} onClick={()=>selectAdminPanel("menu")}><ImagePlus size={17}/>Menu & ảnh món</button>
       </div>
-      <div hidden={adminPanel!=="payment"}>{chosenPayment&&(chosenRound.invitation?.active?<section className="gift-bill-overview"><span className="eyebrow">CHẦU NƯỚC ĐƯỢC MỜI</span><h2>Team không cần chuyển tiền.</h2><div className="payment-math"><div><span>{chosenPayment.version?"Bill quán đã lưu":"Tiền món hiện tại"}</span><b>{money(chosenPayment.finalTotal??chosenPayment.subtotal??0)}</b></div><div><span>Thu từ team</span><strong>0đ</strong></div></div><p>Thanh toán đã đóng. Xem từng đơn và các khoản cần đối chiếu ở mục Đơn hàng.</p><button className="secondary" onClick={()=>setAdminPanel("invitation")}>Quản lý lời mời</button></section>:<AdminPayment shops={chosenShops} orders={chosenOrders} key={chosenRound.id+":"+chosenPayment.version+(!chosenPayment.version?":"+chosenRound.status+":"+chosenPayment.subtotal:"")} round={chosenRound} payment={chosenPayment} mutate={mutate} posting={posting} onCopy={copy}/>)}</div>
+      <div hidden={adminPanel!=="orders"}>
+      <button className="admin-mobile export-toggle" aria-expanded={showExport} aria-controls="export-options" onClick={()=>setShowExport(!showExport)}>
+        <Download size={17}/>Gửi đơn & xuất file<ChevronDown size={18}/>
+      </button>
+      <div className="export-bar" id="export-options">
+        <div><h3>Gửi {chosenShop.name}</h3><p>Copy và ảnh gửi quán gồm món của quán đã chọn. Bill team tổng hợp mọi quán trong đợt.</p></div>
+        <div className="action-buttons">
+          <button className="primary" disabled={!chosenShopOrders.length} onClick={()=>copy(shopOrderText(chosenRound,chosenShop,data.orders))}><Copy size={16}/>Copy đơn gửi quán</button>
+          <button className="secondary" disabled={!chosenShopOrders.length} onClick={()=>copy(shopOrderText(chosenRound,chosenShop,data.orders,true))}><Users size={16}/>Theo tên</button>
+          <button className="secondary" disabled={!chosenShopOrders.length} onClick={()=>setExportImage({round:chosenRound,shop:chosenShop,shops:chosenShops,orders:chosenOrders,payment:chosenPayment,initialAudience:"shop"})}><FileImage size={16}/>Ảnh gửi quán</button>
+          <button className="secondary" disabled={!chosenOrders.length} onClick={()=>setExportImage({round:chosenRound,shop:chosenShop,shops:chosenShops,orders:chosenOrders,payment:chosenPayment,initialAudience:"team"})}><FileImage size={16}/>Ảnh bill team</button>
+          <button className="icon-button" disabled={!chosenOrders.length} aria-label="Tải danh sách CSV" onClick={()=>csv(chosenOrders)}><Download size={18}/><span className="admin-mobile">Tải CSV</span></button>
+        </div>
+      </div>
+      {chosenPayment&&<AdminOrders key={chosenRound.id+":"+!!chosenRound.invitation?.active} shops={data.shops} round={chosenRound} orders={chosenOrders} payment={chosenPayment} posting={posting} mutate={mutate} onCopy={copy}/>}
+      </div>
+      <div hidden={adminPanel!=="payment"}>{chosenPayment&&(chosenRound.invitation?.active?<section className="gift-bill-overview"><span className="eyebrow">CHẦU NƯỚC ĐƯỢC MỜI</span><h2>Team không cần chuyển tiền.</h2><div className="payment-math"><div><span>{chosenPayment.version?"Bill quán đã lưu":"Tiền món hiện tại"}</span><b>{money(chosenPayment.finalTotal??chosenPayment.subtotal??0)}</b></div><div><span>Thu từ team</span><strong>0đ</strong></div></div><p>Thanh toán đã đóng. Xem từng đơn và các khoản cần đối chiếu ở mục Đơn & đối soát.</p><button className="secondary" onClick={()=>setAdminPanel("invitation")}>Quản lý lời mời</button></section>:<AdminPayment shops={chosenShops} orders={chosenOrders} key={chosenRound.id+":"+chosenPayment.version+(!chosenPayment.version?":"+chosenRound.status+":"+chosenPayment.subtotal:"")} round={chosenRound} payment={chosenPayment} mutate={mutate} posting={posting} onCopy={copy}/>)}</div>
       <div hidden={adminPanel!=="invitation"}>{chosenPayment&&<InvitationManager key={chosenRound.id+":invite:"+(chosenRound.invitation?.version||0)} round={chosenRound} payment={chosenPayment} posting={posting} mutate={mutate}/>}</div>
       <div hidden={adminPanel!=="menu"}><AdminMenu key={chosenShop.id} shop={chosenShop} posting={posting} mutate={mutate} onEdit={()=>setImporter({shop:chosenShop})}/></div></>}
     {!chosenRound&&<Empty title="Chưa có đợt đặt món" text="Chọn quán và giờ chốt để bắt đầu nhận đơn."><button className="secondary" onClick={()=>setView("shops")}>Xem danh sách quán</button></Empty>}

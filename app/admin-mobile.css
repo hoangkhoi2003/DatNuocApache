@@ -14,13 +14,7 @@
 .festive-theme .is-admin .page-heading h1 { font: 600 30px/1.3 var(--sans); letter-spacing: -.6px; margin-bottom: 6px; }
 .festive-theme .is-admin .page-heading p { font-size: 14px; color: var(--muted); }
 .festive-theme .admin-page .admin-toolbar { margin-bottom: 16px; gap: 10px; }
-.festive-theme .admin-page .admin-toolbar > .field { max-width: none; min-width: 0; }
 .festive-theme .admin-page .admin-toolbar select { width: 100%; max-width: 100%; }
-.festive-theme .admin-page .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-.festive-theme .admin-page .stats-grid > div { padding: 16px 20px; box-shadow: none; border-radius: 12px; }
-.festive-theme .admin-page .stats-grid span { font: 400 13px/1.5 var(--sans); margin-bottom: 6px; color: var(--muted); }
-.festive-theme .admin-page .stats-grid strong { font: 600 25px/1.35 var(--sans); color: var(--ink); }
-.festive-theme .admin-page .stats-grid small { font: 400 12px/1.5 var(--sans); color: var(--muted); }
 .festive-theme .admin-page .admin-round { padding: 18px 0; background: none; border-radius: 0; gap: 16px; }
 .festive-theme .admin-page .admin-round h3 { font: 600 16px/1.5 var(--sans); overflow-wrap: anywhere; }
 .festive-theme .admin-page .admin-round p { font-size: 13px; line-height: 1.6; flex-wrap: wrap; }
@@ -29,7 +23,6 @@
 .festive-theme .admin-page .admin-view-switch button { min-width: 0; min-height: 46px; padding: 10px 8px; font-size: 14px; gap: 7px; }
 .festive-theme .admin-page .admin-view-switch button[aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px #1734290d; }
 .festive-theme .admin-page .admin-view-switch button > span { display: none; }
-.admin-share-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .festive-theme .admin-page :is(.primary,.secondary) { min-height: 44px; padding: 10px 14px; font-size: 13px; }
 .festive-theme .admin-page .order-desk { margin-top: 22px; }
 .festive-theme .admin-page .order-desk-heading { margin-bottom: 14px; }
@@ -69,18 +62,10 @@
   .festive-theme .is-admin .page-heading > .primary { flex-shrink: 0; padding: 10px; font-size: 12px; gap: 5px; }
   .festive-theme .admin-page .field { font-size: 13px; gap: 7px; }
   .festive-theme .app-shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size: 16px; }
-  .festive-theme .admin-page .stats-grid { gap: 9px; }
-  .festive-theme .admin-page .stats-grid > div { padding: 13px; }
-  .festive-theme .admin-page .stats-grid span { font-size: 12px; }
-  .festive-theme .admin-page .stats-grid strong { font-size: 21px; }
-  .festive-theme .admin-page .stats-grid small { display: block; font-size: 12px; }
   .festive-theme .admin-page .admin-round { flex-direction: column; align-items: stretch; padding: 16px 0; gap: 12px; }
   .festive-theme .admin-page .admin-round .action-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
   .festive-theme .admin-page .admin-view-switch { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .festive-theme .admin-page .admin-view-switch button { font-size: 13px; }
-  .admin-share-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 15px 0; }
-  .admin-share-actions > :last-child { grid-column: 1/-1; }
-  .festive-theme .admin-page .admin-share-actions > button { font-size: 12px; padding: 9px 7px; }
+  .festive-theme .admin-page .admin-view-switch button { padding-inline: 4px; font-size: clamp(11px, 3.25vw, 14px); white-space: normal; }
   .festive-theme .admin-page .recipient-order { padding: 15px; }
   .festive-theme .admin-page .recipient-order-person { padding-bottom: 10px; }
   .festive-theme .admin-page .recipient-order-items { padding: 12px 0; }
@@ -88,7 +73,6 @@
   .festive-theme .admin-page .desk-bill-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .festive-theme .admin-page .recipient-order-bill > button { width: 100%; min-height: 44px; }
   .festive-theme .admin-page .admin-menu-tools { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .festive-theme .admin-page .admin-menu-item { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 12px; padding: 14px; }
   .festive-theme .admin-page .admin-menu-actions { grid-column: 1/-1; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   .festive-theme .admin-page .check-row { font-size: 13px; min-height: 44px; }
   .festive-theme .admin-page .admin-menu-info h3 { font-size: 15px; line-height: 1.5; }
