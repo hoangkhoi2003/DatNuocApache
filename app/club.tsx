@@ -177,14 +177,6 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
         </nav>
         <div className="header-right">
           <span className="morning-note"><Snowflake size={16}/> Merry Christmas!</span>
-          {view === "menu" &&
-            <button ref={cartTrigger} className="header-cart" onClick={() => setCartVisible(true)}
-              aria-label={`Mở giỏ hàng, ${quantityLabel(cart)}, ${money(round?.invitation?.active ? 0 : total)}`}
-              aria-expanded={cartVisible} aria-controls="order-cart">
-              <ShoppingBag size={21} aria-hidden="true"/>
-              {quantity > 0 && <span className="cart-count">{quantity > 99 ? "99+" : quantity}</span>}
-              <span className="cart-caption">{quantity ? (round?.invitation?.active ? "Được mời" : money(total)) : "Giỏ hàng"}</span>
-            </button>}
         </div>
       </div>
     </header>
@@ -292,6 +284,13 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
     </section>}
     <footer className="site-footer">{view!=="admin"&&<><Brand/><p>Gửi chút ngọt ngào, đón mùa an lành.</p></>}<div className="footer-meta">{view!=="admin"&&<><span className="footer-note">MERRY CHRISTMAS, TEAM <Snowflake size={13}/></span><FestiveMotionButton/></>}<div className="footer-admin"><a href="/admin">{data.viewer.admin?"Trang quản lý":"Đăng nhập quản lý"}</a>{data.viewer.admin&&<button disabled={posting} onClick={logout}>Đăng xuất</button>}</div></div></footer>
     </main>
+    {view === "menu" &&
+      <button ref={cartTrigger} className="mobile-cart-bar" onClick={() => setCartVisible(true)}
+        aria-label={`Mở giỏ hàng, ${quantityLabel(cart)}, ${money(round?.invitation?.active ? 0 : total)}`}
+        aria-expanded={cartVisible} aria-controls="order-cart">
+        <span><ShoppingBag size={19} aria-hidden="true"/>{quantityLabel(cart)} {round?.invitation?.active ? "được mời" : "trong giỏ"}</span>
+        <strong>{money(round?.invitation?.active ? 0 : total)}<ChevronRight size={18} aria-hidden="true"/></strong>
+      </button>}
     {view==="menu"&&cartVisible&&<button className="cart-shade" aria-label="Đóng giỏ" onClick={()=>setCartVisible(false)}/>}
     {toast&&<div className="toast" role="status"><Check size={18}/><span>{toast}</span><button aria-label="Đóng thông báo" onClick={()=>setToast("")}><X size={16}/></button></div>}
     {product&&<ProductModal drink={product.drink} shop={product.shop} onClose={()=>setProduct(null)} onAdd={addItem}/>}

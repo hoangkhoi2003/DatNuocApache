@@ -1100,7 +1100,7 @@
 .festive-theme .outline-button:active:not(:disabled),
 .festive-theme .icon-button:active:not(:disabled),
 .festive-theme .add-button:active:not(:disabled),
-.festive-theme .header-cart:active {
+.festive-theme .mobile-cart-bar:active {
   transform: scale(0.96);
 }
 
