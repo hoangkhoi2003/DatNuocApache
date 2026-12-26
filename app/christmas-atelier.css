@@ -197,74 +197,6 @@
   -webkit-backdrop-filter: blur(16px);
 }
 
-.festive-theme .site-header nav {
-  position: relative;
-  gap: 8px;
-}
-
-.festive-theme .nav-glider {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 40px;
-  margin-top: -20px;
-  border-radius: 999px;
-  background: rgba(148, 37, 55, 0.1);
-  border: 1px solid rgba(148, 37, 55, 0.16);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
-  transition:
-    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
-}
-
-.festive-theme .nav-glider.is-ready {
-  opacity: 1;
-}
-
-.festive-theme .site-header nav > button {
-  position: relative;
-  z-index: 1;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #5b6d62;
-  transition: background-color 0.22s ease, color 0.28s ease, transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-.festive-theme .site-header nav > button:hover:not(.nav-active) {
-  background: rgba(173, 132, 61, 0.08);
-  color: var(--ink);
-}
-
-.festive-theme .site-header nav > button:active {
-  transform: scale(0.96);
-}
-
-.festive-theme .site-header nav > button.nav-active {
-  background: transparent;
-  color: var(--berry);
-  font-weight: 600;
-}
-
-.festive-theme .site-header nav > button.nav-active::after {
-  display: none;
-}
-
-.festive-theme .nav-count {
-  font-size: 10px;
-  font-weight: 600;
-  background: var(--berry);
-  color: #fffaf0;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-}
-
 .festive-theme .morning-note {
   display: inline-flex;
   align-items: center;
@@ -1467,23 +1399,6 @@
     padding: 12px 18px 8px;
   }
 
-  .festive-theme .site-header nav {
-    height: auto;
-    padding: 6px 0 6px;
-    gap: 6px;
-  }
-
-  .festive-theme .nav-glider {
-    height: 36px;
-    margin-top: -18px;
-  }
-
-  .festive-theme .site-header nav > button {
-    height: 36px;
-    padding: 0 13px;
-    font-size: 12px;
-  }
-
   .festive-theme .page {
     padding: 16px 16px 90px;
   }
@@ -1659,7 +1574,6 @@
     .shop-card,
     .my-order,
     .page,
-    .nav-glider,
     .modal,
     .cart-shade,
     .cart-item,

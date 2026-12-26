@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Clock3, Coffee, Copy, Download, Leaf, LoaderCircle, Minus, Plus, Search, ShoppingBag, Store, Sun, Trash2, Upload, Users, X, Pencil, RefreshCw, CalendarDays, AlertCircle, FileImage, ImagePlus, Snowflake, Gift, ReceiptText, LayoutDashboard } from "lucide-react";
 import { Brand, ItemArt, Empty, Modal, ProductModal } from "./ui";
 import ImportMenu from "./import-menu";
@@ -24,6 +24,13 @@ const mainLinks = [
   { id: "orders", label: "Đơn của tui", icon: ReceiptText },
   { id: "admin", label: "Quản lý", icon: LayoutDashboard },
 ] as const;
+
+function moveGlassHighlight(event: PointerEvent<HTMLElement>) {
+  const nav = event.currentTarget;
+  const bounds = nav.getBoundingClientRect();
+  nav.style.setProperty("--glint-x", (event.clientX - bounds.left) + "px");
+  nav.style.setProperty("--glint-y", (event.clientY - bounds.top) + "px");
+}
 
 function CategoryTabs({ categories, selected, onSelect }: {
   categories: string[];
@@ -158,22 +165,28 @@ export default function Club({initialView="menu"}:{initialView?:View}) {
   const editRoundReason=chosenRound?roundEditReason(chosenRound,chosenOrders,chosenPayment?.version):"";
   const ownPayments=(data.payments||[]).map(p=>({...p,recipients:p.recipients.filter(r=>r.orderIds.some(id=>myOrders.some(o=>o.id===id)))})).filter(p=>p.recipients.length);
   const paymentDue=ownPayments.some(p=>p.status==="open"&&p.recipients.some(r=>!r.paid&&r.amount>0));
+  const links = mainLinks.filter(link => link.id !== "admin" || data.viewer.admin || initialView === "admin");
+  const activeLink = links.findIndex(link => link.id === view);
   return <div className={`app-shell${initialView==="admin"?" admin-shell":""}${view==="admin"?" is-admin":""}`}>
     {view!=="admin"&&<ChristmasRibbon/>}
     <header className="site-header">
       <div className="header-inner">
         <button className="brand-button" onClick={()=>initialView==="admin"?window.location.assign("/"):goToView("menu")} aria-label={`${BRAND_NAME} — Trang chủ`}><Brand/></button>
-        <nav aria-label="Điều hướng chính">
-          {mainLinks.map(({ id, label, icon: Icon }) => {
-            if (id === "admin" && !data.viewer.admin && initialView !== "admin") return null;
-            return <button key={id} className={view === id ? "nav-active" : undefined}
+        <nav className="glass-nav" aria-label="Điều hướng chính"
+          style={{ "--tab-count": links.length, "--tab-index": activeLink } as CSSProperties}
+          onPointerDown={moveGlassHighlight} onPointerMove={moveGlassHighlight}>
+          <span className="nav-glider" aria-hidden="true">
+            <span key={view} className="glass-lens"/>
+          </span>
+          {links.map(({ id, label, icon: Icon }) => (
+            <button key={id} className={view === id ? "nav-active" : undefined}
               aria-current={view === id ? "page" : undefined} onClick={() => goToView(id)}>
-              <Icon className="nav-icon" size={19} strokeWidth={1.8} aria-hidden="true"/>
+              <Icon className="nav-icon" size={20} strokeWidth={1.8} aria-hidden="true"/>
               <span>{label}</span>
               {id === "orders" && myOrders.length > 0 &&
                 <span className="nav-count">{myOrders.length > 99 ? "99+" : myOrders.length}</span>}
-            </button>;
-          })}
+            </button>
+          ))}
         </nav>
         <div className="header-right">
           <span className="morning-note"><Snowflake size={16}/> Merry Christmas!</span>

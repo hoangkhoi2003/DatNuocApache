@@ -6,6 +6,7 @@ import "./multi-shop.css";
 import "./admin-mobile.css";
 import "./admin.css";
 import "./order-mobile.css";
+import "./glass-nav.css";
 import { FestiveProvider } from "./festive";
 
 export const metadata: Metadata = {
